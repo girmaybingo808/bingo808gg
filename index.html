@@ -72,7 +72,7 @@ td{border:2px solid var(--theme);width:20%;height:42px;font-size:16px;font-weigh
 
 <script>
 if(window.Telegram && window.Telegram.WebApp){window.Telegram.WebApp.expand();}
-var sel = [], over = false, lastRound = -1, lastIdx = -1, soundOn = true, ctx = null, loopTimer = null;
+var sel = new Array(), over = false, lastRound = -1, lastIdx = -1, soundOn = true, ctx = null, loopTimer = null;
 
 function setColor(c){document.documentElement.style.setProperty('--theme',c);}
 function unlockAudio(){
@@ -134,10 +134,10 @@ function logout(){if(loopTimer) clearInterval(loopTimer); location.reload();}
 function getCard(id){
   var s = id * 9973 + 12345;
   function r(){s = (s * 16807) % 2147483647; return (s - 1) / 2147483646;}
-  var cols = [];
+  var cols = new Array();
   for(var c = 0; c < 5; c++){
     var startNum = c * 15 + 1;
-    var a = [];
+    var a = new Array();
     while(a.length < 5){
       var n = Math.floor(r() * 15) + startNum;
       if(a.indexOf(n) === -1) a.push(n);
@@ -149,11 +149,13 @@ function getCard(id){
 function getRoundDeck(round){
   var s = round * 7919 + 54321;
   function r(){s = (s * 16807) % 2147483647; return (s - 1) / 2147483646;}
-  var deck = [];
+  var deck = new Array();
   for(var i = 1; i <= 75; i++) deck.push(i);
   for(var i = 74; i > 0; i--){
     var j = Math.floor(r() * (i + 1));
-    var t = deck[i]; deck[i] = deck[j]; deck[j] = t;
+    var t = deck.slice(i, i+1).pop();
+    deck.splice(i, 1, deck.slice(j, j+1).pop());
+    deck.splice(j, 1, t);
   }
   return deck;
 }
@@ -196,7 +198,7 @@ function tickClock(){
   var round = Math.floor(nowSec / CYCLE);
   var elapsed = nowSec % CYCLE;
   if(round !== lastRound){
-    lastRound = round; lastIdx = -1; over = false; sel = [];
+    lastRound = round; lastIdx = -1; over = false; sel = new Array();
     document.getElementById("selCount").innerText = "0 / 8";
     document.querySelectorAll(".c-btn").forEach(function(b){b.classList.remove("c-selected");});
     document.getElementById("boards").innerHTML = "";
@@ -204,6 +206,4 @@ function tickClock(){
   if(elapsed < 38){
     var rem = 38 - elapsed;
     document.getElementById("lobbyBox").style.display = "block";
-    document.getElementById("gameBox").style.display = "none";
-    document.getElementById("lobbySec").innerText = rem;
-    
+  
