@@ -39,21 +39,22 @@ td{border:2px solid var(--t);width:20%;height:42px;font-size:16px;font-weight:bo
   <button class="dot" style="background:#8e44ad" onclick="sc('#8e44ad')"></button>
   <button id="sb" style="background:#27ae60;padding:4px 8px;font-size:12px" onclick="ts()">🔊 ድምፅ ክፍት</button>
 </div>
+<div id="err" style="color:red;font-weight:bold;font-size:13px"></div>
 <div class="box" id="ab">
   <h3>🔐 ወደ ጨዋታው ይግቡ</h3>
   <input type="text" id="ui" placeholder="ስምዎን ያስገቡ">
-  <button style="background:#27ae60;width:94%;font-size:16px;padding:12px" onclick="go()">🚀 ጨዋታ ጀምር (Play Now)</button>
+  <button type="button" style="background:#27ae60;width:94%;font-size:16px;padding:12px" onclick="go()">🚀 ጨዋታ ጀምር (Play Now)</button>
 </div>
 <div class="top" id="ub" style="display:none">
   <span>👤 <span id="du"></span></span>
   <span>💰 100 ብር</span>
-  <button style="background:#e74c3c;padding:5px 8px;margin:0" onclick="location.reload()">ውጣ</button>
+  <button type="button" style="background:#e74c3c;padding:5px 8px;margin:0" onclick="location.reload()">ውጣ</button>
 </div>
 <div class="box" id="lb" style="display:none">
   <div class="bdg">⏳ ካርቴላ መምረጫ፦ <span id="ls">38</span>s</div>
   <div>
     <input type="number" id="qn" style="width:140px" placeholder="ቁጥር (1-808)">
-    <button style="background:#8e44ad" onclick="qs()">ምረጥ</button>
+    <button type="button" style="background:#8e44ad" onclick="qs()">ምረጥ</button>
   </div>
   <div class="grid" id="pg"></div>
   <div style="margin-top:8px;font-weight:bold;color:#27ae60">የተመረጡ፦ <span id="scnt">0 / 8</span></div>
@@ -67,6 +68,7 @@ td{border:2px solid var(--t);width:20%;height:42px;font-size:16px;font-weight:bo
 <div id="bds"></div>
 <audio id="au"></audio>
 <script>
+window.onerror=function(m,u,l){document.getElementById("err").innerText="ERR L"+l+": "+m;};
 if(window.Telegram&&window.Telegram.WebApp)window.Telegram.WebApp.expand();
 var sel=new Array();
 var over=false;
@@ -129,6 +131,7 @@ function go(){
   g.innerHTML="";
   for(var i=1;i<=808;i++){
     var b=document.createElement("button");
+    b.type="button";
     b.className="cb";
     b.id="c-"+i;
     b.innerText=i;
@@ -271,12 +274,4 @@ function bld(){
     }
     tbl.appendChild(tb);
     div.appendChild(tbl);
-    bds.appendChild(div);
-  });
-}
-
-function app(n,cnt,sp){
-  var p=n<=15?"B":n<=30?"I":n<=45?"N":n<=60?"G":"O";
-  document.getElementById("num").innerText=p+"-"+n;
-  document.getElementById("cc").innerText=cnt+" / 75";
   
