@@ -36,9 +36,8 @@ td{border:2px solid var(--t);width:20%;height:42px;font-size:16px;font-weight:bo
   <button class="dot" style="background:#2980b9" onclick="sc('#2980b9')"></button>
   <button class="dot" style="background:#16a085" onclick="sc('#16a085')"></button>
   <button class="dot" style="background:#8e44ad" onclick="sc('#8e44ad')"></button>
-  <button id="sb" style="background:#27ae60;padding:6px 10px;font-size:13px" onclick="ts()">🔊 ድምፅ ክፈት (Tap for Sound)</button>
+  <button id="sb" style="background:#27ae60;padding:6px 10px;font-size:13px" onclick="ts()">🔊 ድምፅ ክፈት</button>
 </div>
-<div id="err" style="color:red;font-weight:bold;font-size:13px"></div>
 <div class="top">
   <span>👤 ተጫዋች 808</span>
   <span>💰 100 ብር</span>
@@ -63,12 +62,7 @@ td{border:2px solid var(--t);width:20%;height:42px;font-size:16px;font-weight:bo
 <audio id="au"></audio>
 
 <script>
-window.onerror = function(m, u, l){
-  var e = document.getElementById("err");
-  if(e) e.innerText = "Error L" + l + ": " + m;
-};
-
-var sel = [];
+var sel = new Array();
 var over = false;
 var lr = -1;
 var li = -1;
@@ -160,9 +154,9 @@ function qs(){
 function card(id){
   var s = id * 9973 + 12345;
   function r(){s = (s * 16807) % 2147483647; return (s - 1) / 2147483646;}
-  var cols = [];
+  var cols = new Array();
   for(var c = 0; c < 5; c++){
-    var a = [];
+    var a = new Array();
     while(a.length < 5){
       var n = Math.floor(r() * 15) + c * 15 + 1;
       if(a.indexOf(n) === -1) a.push(n);
@@ -175,12 +169,13 @@ function card(id){
 function deck(rd){
   var s = rd * 7919 + 54321;
   function r(){s = (s * 16807) % 2147483647; return (s - 1) / 2147483646;}
-  var p = [];
-  var d = [];
+  var p = new Array();
+  var d = new Array();
   for(var i = 1; i <= 75; i++) p.push(i);
   while(p.length > 0){
     var j = Math.floor(r() * p.length);
-    d.push(p.splice(j, 1)[0]);
+    var one = p.splice(j, 1);
+    d.push(one.pop());
   }
   return d;
 }
@@ -193,7 +188,7 @@ function tick(){
     lr = rd;
     li = -1;
     over = false;
-    sel = [];
+    sel = new Array();
     document.getElementById("scnt").innerText = "0 / 8";
     document.querySelectorAll(".cb").forEach(function(b){b.classList.remove("sel");});
     document.getElementById("bds").innerHTML = "";
@@ -211,7 +206,8 @@ function tick(){
     var dk = deck(rd);
     while(li < idx && !over){
       li++;
-      app(dk[li], li + 1, li === idx);
+      var sl = dk.slice(li, li + 1);
+      app(sl.pop(), li + 1, li === idx);
     }
     if(over){
       document.getElementById("msg").innerText = "🎉 ቢንጎ ተገኝቷል! ቁጥር መጥራት ቆሟል። ቀጣይ ዙር በ " + (240 - el) + "s";
@@ -244,7 +240,8 @@ function bld(){
         if(r === 2 && c === 2){
           tHtml += '<td class="m">ነጻ</td>';
         }else{
-          var val = cols[c][r];
+          var cSl = cols.slice(c, c + 1).pop();
+          var val = cSl.slice(r, r + 1).pop();
           tHtml += '<td data-n="' + val + '">' + val + '</td>';
         }
       }
@@ -264,14 +261,14 @@ function app(n, cnt, sp){
   var mc = document.getElementById("m-" + n);
   if(mc) mc.classList.add("mc");
   document.querySelectorAll('td[data-n="' + n + '"]').forEach(function(c){c.classList.add("m");});
-  var w = [];
+  var w = new Array();
   sel.forEach(function(cid){
     var tb = document.getElementById("tb-" + cid);
     if(tb && chk(tb, cid)) w.push(cid);
   });
   if(w.length > 0){
     over = true;
-    var fb = document.getElementById("cd-" + w[0]);
+    var firstId = w.slice(0, 1).pop();
+    var fb = document.getElementById("cd-" + firstId);
     if(fb) fb.scrollIntoView({behavior:"smooth", block:"center"});
-    beep(1000, 0.5);
   
