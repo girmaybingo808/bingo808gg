@@ -38,6 +38,7 @@ td{border:2px solid var(--t);width:20%;height:42px;font-size:16px;font-weight:bo
   <button class="dot" style="background:#8e44ad" onclick="sc('#8e44ad')"></button>
   <button id="sb" style="background:#27ae60;padding:6px 10px;font-size:13px" onclick="ts()">🔊 ድምፅ ክፈት (Tap for Sound)</button>
 </div>
+<div id="err" style="color:red;font-weight:bold;font-size:13px"></div>
 <div class="top">
   <span>👤 ተጫዋች 808</span>
   <span>💰 100 ብር</span>
@@ -62,7 +63,12 @@ td{border:2px solid var(--t);width:20%;height:42px;font-size:16px;font-weight:bo
 <audio id="au"></audio>
 
 <script>
-var sel = new Array();
+window.onerror = function(m, u, l){
+  var e = document.getElementById("err");
+  if(e) e.innerText = "Error L" + l + ": " + m;
+};
+
+var sel = [];
 var over = false;
 var lr = -1;
 var li = -1;
@@ -115,18 +121,14 @@ function spk(t){
   }catch(e){}
 }
 
-function init(){
+function startApp(){
   var g = document.getElementById("pg");
-  g.innerHTML = "";
+  if(!g) return;
+  var html = "";
   for(var i = 1; i <= 808; i++){
-    var b = document.createElement("button");
-    b.type = "button";
-    b.className = "cb";
-    b.id = "c-" + i;
-    b.innerText = i;
-    b.onclick = (function(x){return function(){tg(x);};})(i);
-    g.appendChild(b);
+    html += '<button type="button" class="cb" id="c-' + i + '" onclick="tg(' + i + ')">' + i + '</button>';
   }
+  g.innerHTML = html;
   tick();
   setInterval(tick, 1000);
 }
@@ -136,11 +138,11 @@ function tg(i){
   var b = document.getElementById("c-" + i);
   if(sel.indexOf(i) !== -1){
     sel = sel.filter(function(x){return x !== i;});
-    b.classList.remove("sel");
+    if(b) b.classList.remove("sel");
   }else{
     if(sel.length >= 8) return;
     sel.push(i);
-    b.classList.add("sel");
+    if(b) b.classList.add("sel");
   }
   document.getElementById("scnt").innerText = sel.length + " / 8";
 }
@@ -149,7 +151,8 @@ function qs(){
   var n = parseInt(document.getElementById("qn").value);
   if(n >= 1 && n <= 808){
     if(sel.indexOf(n) === -1) tg(n);
-    document.getElementById("c-" + n).scrollIntoView({behavior:"smooth", block:"center"});
+    var el = document.getElementById("c-" + n);
+    if(el) el.scrollIntoView({behavior:"smooth", block:"center"});
     document.getElementById("qn").value = "";
   }
 }
@@ -157,9 +160,9 @@ function qs(){
 function card(id){
   var s = id * 9973 + 12345;
   function r(){s = (s * 16807) % 2147483647; return (s - 1) / 2147483646;}
-  var cols = new Array();
+  var cols = [];
   for(var c = 0; c < 5; c++){
-    var a = new Array();
+    var a = [];
     while(a.length < 5){
       var n = Math.floor(r() * 15) + c * 15 + 1;
       if(a.indexOf(n) === -1) a.push(n);
@@ -172,13 +175,12 @@ function card(id){
 function deck(rd){
   var s = rd * 7919 + 54321;
   function r(){s = (s * 16807) % 2147483647; return (s - 1) / 2147483646;}
-  var p = new Array();
-  var d = new Array();
+  var p = [];
+  var d = [];
   for(var i = 1; i <= 75; i++) p.push(i);
   while(p.length > 0){
     var j = Math.floor(r() * p.length);
-    var one = p.splice(j, 1);
-    d.push(one.pop());
+    d.push(p.splice(j, 1)[0]);
   }
   return d;
 }
@@ -191,7 +193,7 @@ function tick(){
     lr = rd;
     li = -1;
     over = false;
-    sel = new Array();
+    sel = [];
     document.getElementById("scnt").innerText = "0 / 8";
     document.querySelectorAll(".cb").forEach(function(b){b.classList.remove("sel");});
     document.getElementById("bds").innerHTML = "";
@@ -209,8 +211,7 @@ function tick(){
     var dk = deck(rd);
     while(li < idx && !over){
       li++;
-      var sl = dk.slice(li, li + 1);
-      app(sl.pop(), li + 1, li === idx);
+      app(dk[li], li + 1, li === idx);
     }
     if(over){
       document.getElementById("msg").innerText = "🎉 ቢንጎ ተገኝቷል! ቁጥር መጥራት ቆሟል። ቀጣይ ዙር በ " + (240 - el) + "s";
@@ -224,14 +225,11 @@ function bld(){
   document.getElementById("num").innerText = "--";
   document.getElementById("msg").innerText = "🚀 ጨዋታው ተጀምሯል!";
   var mb = document.getElementById("mb");
-  mb.innerHTML = "";
+  var mHtml = "";
   for(var i = 1; i <= 75; i++){
-    var d = document.createElement("div");
-    d.className = "mn";
-    d.id = "m-" + i;
-    d.innerText = i;
-    mb.appendChild(d);
+    mHtml += '<div class="mn" id="m-' + i + '">' + i + '</div>';
   }
+  mb.innerHTML = mHtml;
   var bds = document.getElementById("bds");
   bds.innerHTML = "";
   sel.forEach(function(id){
@@ -239,30 +237,21 @@ function bld(){
     var div = document.createElement("div");
     div.className = "box";
     div.id = "cd-" + id;
-    div.innerHTML = '<div style="text-align:left;font-weight:bold">📋 ካርቴላ #' + id + '</div>';
-    var tbl = document.createElement("table");
-    tbl.innerHTML = "<thead><tr><th>B</th><th>I</th><th>N</th><th>G</th><th>O</th></tr></thead>";
-    var tb = document.createElement("tbody");
-    tb.id = "tb-" + id;
+    var tHtml = '<div style="text-align:left;font-weight:bold">📋 ካርቴላ #' + id + '</div><table><thead><tr><th>B</th><th>I</th><th>N</th><th>G</th><th>O</th></tr></thead><tbody id="tb-' + id + '">';
     for(var r = 0; r < 5; r++){
-      var tr = document.createElement("tr");
+      tHtml += "<tr>";
       for(var c = 0; c < 5; c++){
-        var td = document.createElement("td");
         if(r === 2 && c === 2){
-          td.innerText = "ነጻ";
-          td.className = "m";
+          tHtml += '<td class="m">ነጻ</td>';
         }else{
-          var cSl = cols.slice(c, c + 1).pop();
-          var val = cSl.slice(r, r + 1).pop();
-          td.innerText = val;
-          td.setAttribute("data-n", val);
+          var val = cols[c][r];
+          tHtml += '<td data-n="' + val + '">' + val + '</td>';
         }
-        tr.appendChild(td);
       }
-      tb.appendChild(tr);
+      tHtml += "</tr>";
     }
-    tbl.appendChild(tb);
-    div.appendChild(tbl);
+    tHtml += "</tbody></table>";
+    div.innerHTML = tHtml;
     bds.appendChild(div);
   });
 }
@@ -275,4 +264,14 @@ function app(n, cnt, sp){
   var mc = document.getElementById("m-" + n);
   if(mc) mc.classList.add("mc");
   document.querySelectorAll('td[data-n="' + n + '"]').forEach(function(c){c.classList.add("m");});
+  var w = [];
+  sel.forEach(function(cid){
+    var tb = document.getElementById("tb-" + cid);
+    if(tb && chk(tb, cid)) w.push(cid);
+  });
+  if(w.length > 0){
+    over = true;
+    var fb = document.getElementById("cd-" + w[0]);
+    if(fb) fb.scrollIntoView({behavior:"smooth", block:"center"});
+    beep(1000, 0.5);
   
