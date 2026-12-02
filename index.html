@@ -1,67 +1,366 @@
 <!DOCTYPE html>
-<html lang="am">
+<html lang="ti">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ሀበሻ ቢንጎ 808</title>
-<style>
-:root{--t:#2c3e50}body{font-family:sans-serif;text-align:center;background:#eef2f7;padding:8px;margin:0}
-.box{background:#fff;padding:15px;border-radius:12px;max-width:400px;margin:10px auto;box-shadow:0 4px 10px rgba(0,0,0,.1)}
-#num{font-size:48px;font-weight:bold;color:#e74c3c;margin:4px 0}
-button{background:#2980b9;color:#fff;border:none;padding:10px 14px;font-size:14px;border-radius:8px;margin:4px;cursor:pointer;font-weight:bold}
-input{width:140px;padding:10px;font-size:15px;border-radius:8px;border:2px solid #bdc3c7;margin:6px 0;text-align:center}
-.top{background:var(--t);color:#fff;padding:10px;border-radius:10px;max-width:400px;margin:6px auto;display:flex;justify-content:space-between;font-weight:bold}
-.bdg{background:#e74c3c;color:#fff;padding:8px 14px;border-radius:20px;font-size:17px;font-weight:bold;display:inline-block;margin-bottom:8px}
-.live{background:#27ae60;color:#fff;padding:4px 10px;border-radius:12px;font-size:12px}
-.dot{width:24px;height:24px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 3px #000}
-.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;max-height:220px;overflow-y:auto;padding:6px;border:1px solid #ddd;border-radius:8px;margin-top:8px}
-.cb{background:#ecf0f1;color:var(--t);border:1px solid var(--t);padding:9px 0;font-size:13px;border-radius:6px;margin:0}
-.sel{background:var(--t)!important;color:#fff!important}
-.mg{display:grid;grid-template-columns:repeat(15,1fr);gap:2px;margin-top:8px}
-.mn{font-size:10px;padding:4px 0;background:#ecf0f1;border-radius:3px;color:#7f8c8d;font-weight:bold}
-.mc{background:#e74c3c;color:#fff}
-table{width:100%;border-collapse:collapse;margin-top:5px}th{background:var(--t);color:#fff;padding:6px}
-td{border:2px solid var(--t);width:20%;height:42px;font-size:16px;font-weight:bold}
-.m{background:#f1c40f;color:#2c3e50;text-decoration:line-through}.wc{border:4px solid #27ae60;background:#eafaf1}.wn{background:#27ae60!important;color:#fff!important;text-decoration:none!important}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Habesha Bingo 24/7</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    * { box-sizing: border-box; font-family: sans-serif; }
+    body {
+      margin: 0;
+      background-color: #eef2f5;
+      color: #1e293b;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 15px;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+    .title { font-size: 24px; font-weight: bold; }
+    .live-badge {
+      background: #16a34a;
+      color: white;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .top-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      max-width: 400px;
+      margin-bottom: 12px;
+    }
+    .sound-btn {
+      background: #16a34a;
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .sound-btn.muted { background: #dc2626; }
+    .info-bar {
+      background: #1e293b;
+      color: white;
+      width: 100%;
+      max-width: 400px;
+      padding: 12px 15px;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      font-weight: bold;
+      margin-bottom: 15px;
+    }
+    .card-box {
+      background: white;
+      width: 100%;
+      max-width: 400px;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      text-align: center;
+    }
+    .timer-pill {
+      background: #ef4444;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 25px;
+      font-weight: bold;
+      display: inline-block;
+      margin-bottom: 18px;
+    }
+    .timer-pill.playing { background: #2563eb; }
+    .input-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 15px;
+    }
+    input[type="number"] {
+      width: 65%;
+      padding: 12px;
+      border: 2px solid #f59e0b;
+      border-radius: 10px;
+      font-size: 16px;
+      text-align: center;
+      outline: none;
+    }
+    .select-btn {
+      background: #7e22ce;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .select-btn:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+    .selected-count {
+      color: #2563eb;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+    .selected-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 12px;
+    }
+    .cartela-tag {
+      background: #f3e8ff;
+      color: #6b21a8;
+      border: 1px solid #c084fc;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 14px;
+    }
+    .game-board {
+      margin-top: 20px;
+      padding-top: 15px;
+      border-top: 1px solid #e2e8f0;
+      display: none;
+    }
+    .current-ball {
+      width: 70px;
+      height: 70px;
+      background: #f59e0b;
+      color: white;
+      font-size: 28px;
+      font-weight: bold;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 10px auto;
+      box-shadow: 0 4px 10px rgba(245, 158, 11, 0.4);
+    }
+    .msg { color: #dc2626; font-size: 13px; margin-top: 8px; min-height: 18px; }
+  </style>
 </head>
-<body ontouchstart="unl()" onclick="unl()">
-<h2>🎱 ሀበሻ ቢንጎ <span class="live">● 24/7 LIVE</span></h2>
-<div>
-  <button class="dot" style="background:#2c3e50" onclick="sc('#2c3e50')"></button>
-  <button class="dot" style="background:#2980b9" onclick="sc('#2980b9')"></button>
-  <button class="dot" style="background:#16a085" onclick="sc('#16a085')"></button>
-  <button class="dot" style="background:#8e44ad" onclick="sc('#8e44ad')"></button>
-  <button id="sb" style="background:#27ae60;padding:6px 10px;font-size:13px" onclick="ts()">🔊 ድምፅ ክፍት</button>
-</div>
-<div class="top"><span>👤 ተጫዋች 808</span><span>💰 100 ብር</span><span>24/7 LIVE</span></div>
-<div class="box" id="lb">
-  <div class="bdg" id="lBdg">⏳ ካርቴላ መምረጫ፦ <span id="ls">38</span>s</div>
-  <div><input type="number" id="qn" placeholder="ቁጥር (1-808)"><button style="background:#8e44ad" onclick="qs()">ምረጥ</button></div>
-  <div class="grid" id="pg"></div>
-  <div style="margin-top:8px;font-weight:bold;color:#27ae60">የተመረጡ፦ <span id="scnt">0 / 8</span></div>
-</div>
-<div class="box" id="gb" style="display:none">
-  <div style="font-size:14px;font-weight:bold">ዙር #<span id="ri">1</span> | የተጠሩ፦ <span id="cc" style="color:#e74c3c">0 / 75</span></div>
-  <div id="num">--</div>
-  <div id="msg" style="color:#27ae60;font-weight:bold;margin-top:6px"></div>
-  <div class="mg" id="mb"></div>
-</div>
-<div id="bds"></div>
-<script>
-var sel=new Array(),called=new Array(),over=false,winIds="",lr=-1,li=-1,snd=true,ctx=null,aud=new Audio(),winAt=0,offset=0;
-function unl(){try{if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();}catch(e){}}
-function sc(c){document.documentElement.style.setProperty('--t',c);}
-function beep(f,d){if(!snd)return;try{unl();var o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.value=f;o.connect(g);g.connect(ctx.destination);o.start();g.gain.setValueAtTime(0.7,ctx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+d);o.stop(ctx.currentTime+d);}catch(e){}}
-function ts(){snd=!snd;beep(880,0.2);if(snd)spk("Sound on");var b=document.getElementById("sb");b.innerText=snd?"🔊 ድምፅ ክፍት":"🔇 ድምፅ ዝግ";b.style.background=snd?"#27ae60":"#7f8c8d";}
-function spk(t){if(!snd)return;beep(784,0.12);setTimeout(function(){beep(1046,0.14);},120);try{aud.pause();aud.src="https://youdao.com"+encodeURIComponent(t)+"&type=2";aud.play().catch(function(){});}catch(e){}}
-function tg(i){if(over)return;beep(700,0.08);var b=document.getElementById("c-"+i);if(sel.indexOf(i)!==-1){sel=sel.filter(function(x){return x!==i;});if(b)b.classList.remove("sel");var old=document.getElementById("cd-"+i);if(old)old.remove();}else{if(sel.length>=8)return;sel.push(i);if(b)b.classList.add("sel");if(li>=0){addCardBoard(i);checkAllWinners(true);}}document.getElementById("scnt").innerText=sel.length+" / 8";}
-function qs(){var n=parseInt(document.getElementById("qn").value);if(n>=1&&n<=808){if(sel.indexOf(n)===-1)tg(n);var el=document.getElementById("c-"+n);if(el)el.scrollIntoView({behavior:"smooth",block:"center"});document.getElementById("qn").value="";}}
-function card(id){var s=id*9973+12345;function r(){s=(s*16807)%2147483647;return(s-1)/2147483646;}var cols=new Array();for(var c=0;c<5;c++){var a=new Array();while(a.length<5){var n=Math.floor(r()*15)+c*15+1;if(a.indexOf(n)===-1)a.push(n);}cols.push(a);}return cols;}
-function deck(rd){var s=rd*7919+54321;function r(){s=(s*16807)%2147483647;return(s-1)/2147483646;}var p=new Array(),d=new Array();for(var i=1;i<=75;i++)p.push(i);while(p.length>0){var j=Math.floor(r()*p.length);d.push(p.splice(j,1).pop());}return d;}
-function addCardBoard(id){if(document.getElementById("cd-"+id))return;var cols=card(id),div=document.createElement("div");div.className="box";div.id="cd-"+id;var t='<div style="text-align:left;font-weight:bold">📋 ካርቴላ #'+id+'</div><table><thead><tr><th>B</th><th>I</th><th>N</th><th>G</th><th>O</th></tr></thead><tbody id="tb-'+id+'">';for(var r=0;r<5;r++){t+="<tr>";for(var c=0;c<5;c++){if(r===2&&c===2)t+='<td class="m">ነጻ</td>';else{var v=cols.slice(c,c+1).pop().slice(r,r+1).pop();var hit=called.indexOf(v)!==-1?' class="m"':'';t+='<td data-n="'+v+'"'+hit+'>'+v+'</td>';}}t+="</tr>";}t+="</tbody></table>";div.innerHTML=t;document.getElementById("bds").appendChild(div);}
-function bld(){document.getElementById("num").innerText="--";document.getElementById("msg").innerText="🚀 ጨዋታው ተጀምሯል!";var h="";for(var i=1;i<=75;i++)h+='<div class="mn" id="m-'+i+'">'+i+'</div>';document.getElementById("mb").innerHTML=h;document.getElementById("bds").innerHTML="";sel.forEach(function(id){addCardBoard(id);});}
-function chk(tb,id){var rows=tb.querySelectorAll("tr");function cl(r,c){return rows.item(r).querySelectorAll("td").item(c);}function ht(r,c){return cl(r,c).classList.contains("m");}var w=new Array();for(var r=0;r<5;r++)if(ht(r,0)&&ht(r,1)&&ht(r,2)&&ht(r,3)&&ht(r,4))for(var k=0;k<5;k++)w.push(cl(r,k));for(var c=0;c<5;c++)if(ht(0,c)&&ht(1,c)&&ht(2,c)&&ht(3,c)&&ht(4,c))for(var k=0;k<5;k++)w.push(cl(k,c));if(ht(0,0)&&ht(1,1)&&ht(2,2)&&ht(3,3)&&ht(4,4))for(var k=0;k<5;k++)w.push(cl(k,k));if(ht(0,4)&&ht(1,3)&&ht(2,2)&&ht(3,1)&&ht(4,0))for(var k=0;k<5;k++)w.push(cl(k,4-k));if(ht(0,0)&&ht(0,4)&&ht(4,0)&&ht(4,4)){w.push(cl(0,0));w.push(cl(0,4));w.push(cl(4,0));w.push(cl(4,4));}if(ht(1,1)&&ht(1,3)&&ht(3,1)&&ht(3,3)){w.push(cl(1,1));w.push(cl(1,3));w.push(cl(3,1));w.push(cl(3,3));}if(w.length>0){w.forEach(function(c){c.classList.add("wn");});document.getElementById("cd-"+id).classList.add("wc");return true;}return false;}
-function checkAllWinners(silent){var w=new Array();sel.forEach(function(cid){var tb=document.getElementById("tb-"+cid);if(tb&&chk(tb,cid))w.push(cid);});if(w.length>0){over=true;li=999;winAt=Math.floor(Date.now()/1000);winIds="#"+w.join(", #");document.getElementById("lb").style.display="none";var fb=document.getElementById("cd-"+w.slice(0,1).pop());if(fb)fb.scrollIntoView({behavior:"smooth",block:"center"});beep(1046,0.6);if(!silent)spk("Bingo! Cartela "+w.join(" and ")+" win!");}}
-function app(n,cnt,sp){if(over)return;called.push(n);var p=n<=15?"B":n<=30?"I":n<=45?"N":n<=60?"G":"O";document.getElementById("num").innerText=p+"-"+n;document.getElementById("cc").innerText=cnt+" / 75";if(sp)spk(p+" "+n);var mc=document.getElementById("m-"+n);if(mc)mc.classList.add("mc");document.querySelectorAll('td[data-n="'+n+'"]').forEach(function(c){c.classList.add("m");});checkAllWinners(false);}
+<body>
+
+  <div class="header">
+    <div class="title">🎱 ሀበሻ ቢንጎ</div>
+    <div class="live-badge">● 24/7 LIVE</div>
+  </div>
+
+  <div class="top-controls">
+    <div>ሒሳብ: <strong id="balanceText">1000</strong> ብር</div>
+    <button id="soundToggleBtn" class="sound-btn" onclick="toggleSound()">🔊 ድምፅ ክፍት</button>
+  </div>
+
+  <div class="info-bar">
+    <span>👤 ተጫዋቾች: <span id="playerCount">808</span></span>
+    <span>💰 100 ብር</span>
+    <span>24/7 LIVE</span>
+  </div>
+
+  <div class="card-box">
+    <div id="statusBadge" class="timer-pill">⏳ ካርቴላ መምረጫ:- <span id="timerText">38</span>s</div>
+
+    <div class="input-row">
+      <input type="number" id="cartelaInput" placeholder="ቁጥር (1-808)" min="1" max="808" />
+      <button id="selectBtn" class="select-btn" onclick="selectCartela()">ምረጥ</button>
+    </div>
+
+    <div id="errorMsg" class="msg"></div>
+
+    <div class="selected-count">የተመረጡ:- <span id="selectedCount">0</span> / 8</div>
+    <div id="selectedList" class="selected-list"></div>
+
+    <!-- ጸወታ ምስ ጀመረ ዝርአ ቁጽሪ -->
+    <div id="gameBoard" class="game-board">
+      <div>ዝወጸ ቁጽሪ (Called Number)</div>
+      <div id="currentBall" class="current-ball">--</div>
+      <div id="calledHistory" style="font-size: 13px; color: #64748b;"></div>
+    </div>
+  </div>
+
+  <script>
+    // Telegram WebApp ምድላው
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.expand();
+    }
+
+    // 1. ናይ ጸወታ ተለዋወጥቲ (Variables)
+    let balance = 1000;
+    let selectedCartelas = [];
+    const MAX_CARTELAS = 8;
+    const CARD_PRICE = 100;
+
+    let isSoundOn = true;
+    let gameState = "SELECTING"; // "SELECTING" ወይ "PLAYING"
+    let timeLeft = 38;
+    let drawInterval = null;
+    let calledNumbers = [];
+
+    // 2. ናይ ድምጺ ፋንክሽን (ነቲ ጸወታ ከየቋርጽ ብ try-catch ዝተሓለወ)
+    function playNumberSound(num) {
+      if (!isSoundOn) return;
+
+      try {
+        // ኣብ 'sounds/' ዝብል ፎልደር 1.mp3 ክሳብ 75.mp3 እንተሃልዩካ ይጻወት
+        const audio = new Audio(`sounds/${num}.mp3`);
+        audio.play().catch((err) => {
+          // ፋይል እንተዘይተረኺቡ ወይ ብራውዘር እንተዓጊትዎ ጌጋ ከይፈጠረ ይሓልፍ
+          console.warn("Audio file missing or blocked:", err);
+          speakFallback(num);
+        });
+      } catch (error) {
+        console.error("Sound system error:", error);
+      }
+    }
+
+    // ናይ MP3 ፋይል እንተዘይብልካ ብድምጺ ዘንብብ ተለዋዋጢ (Fallback)
+    function speakFallback(num) {
+      try {
+        if ('speechSynthesis' in window) {
+          const msg = new SpeechSynthesisUtterance(String(num));
+          msg.rate = 1.0;
+          window.speechSynthesis.speak(msg);
+        }
+      } catch (e) {}
+    }
+
+    // ድምጺ መኽፈትን መዕጸውን
+    function toggleSound() {
+      isSoundOn = !isSoundOn;
+      const btn = document.getElementById("soundToggleBtn");
+      if (isSoundOn) {
+        btn.innerText = "🔊 ድምፅ ክፍት";
+        btn.classList.remove("muted");
+        // ብራውዘር ድምጺ ንኽፈቅድ ንእሽቶ ፈተነ
+        playNumberSound("click");
+      } else {
+        btn.innerText = "🔇 ድምፅ ዝጉ";
+        btn.classList.add("muted");
+      }
+    }
+
+    // 3. ካርቴላ መምረጺ ፋንክሽን (Select Cartela)
+    function selectCartela() {
+      const input = document.getElementById("cartelaInput");
+      const errorMsg = document.getElementById("errorMsg");
+      const num = parseInt(input.value);
+
+      errorMsg.innerText = "";
+
+      if (gameState !== "SELECTING") {
+        errorMsg.innerText = "ጸወታ ተጀሚሩ እዩ! ዝቕጽል ዙር ተጸበ።";
+        return;
+      }
+      if (isNaN(num) || num < 1 || num > 808) {
+        errorMsg.innerText = "በጃኻ ካብ 1 ክሳብ 808 ዘሎ ቁጽሪ ኣእቱ።";
+        return;
+      }
+      if (selectedCartelas.includes(num)) {
+        errorMsg.innerText = `ካርቴላ ቁጽሪ ${num} ድሮ መሪጽካዮ ኣለኻ።`;
+        return;
+      }
+      if (selectedCartelas.length >= MAX_CARTELAS) {
+        errorMsg.innerText = "ካብ 8 ካርቴላ ንላዕሊ ምምራጽ ኣይከኣልን።";
+        return;
+      }
+      if (balance < CARD_PRICE) {
+        errorMsg.innerText = "እኹል ሒሳብ የብልካን (100 ብር የድሊ)።";
+        return;
+      }
+
+      // ካርቴላ ምምዝጋብን ሒሳብ ምቑራጽን
+      selectedCartelas.push(num);
+      balance -= CARD_PRICE;
+
+      document.getElementById("balanceText").innerText = balance;
+      document.getElementById("selectedCount").innerText = selectedCartelas.length;
+      input.value = "";
+
+      renderSelectedCartelas();
+    }
+
+    function renderSelectedCartelas() {
+      const list = document.getElementById("selectedList");
+      list.innerHTML = "";
+      selectedCartelas.forEach(c => {
+        const tag = document.createElement("div");
+        tag.className = "cartela-tag";
+        tag.innerText = `ካርቴላ #${c}`;
+        list.appendChild(tag);
+      });
+    }
+
+    // 4. 24/7 ቀጻሊ ናይ ጸወታ ዑደት (24/7 Loop)
+    function start247Loop() {
+      setInterval(() => {
+        if (gameState === "SELECTING") {
+          timeLeft--;
+          document.getElementById("timerText").innerText = timeLeft;
+
+          if (timeLeft <= 0) {
+            startLiveGame();
+          }
+        }
+      }, 1000);
+    }
+
+    function startLiveGame() {
+      gameState = "PLAYING";
+      calledNumbers = [];
+      document.getElementById("selectBtn").disabled = true;
+      document.getElementById("cartelaInput").disabled = true;
+      document.getElementById("gameBoard").style.display = "block";
+
+      const badge = document.getElementById("statusBadge");
+      badge.classList.add("playing");
+      badge.innerHTML = "🎱 ጸወታ ይካየድ ኣሎ (LIVE)...";
+
+      // ነፍሲ ወከፍ 3 ሰከንድ ሓድሽ ቁጽሪ የውጽእ
+      drawInterval = setInterval(() => {
+        if (calledNumbers.length >= 75) {
+          endRoundAndReset();
+          return;
+        }
+
+        let nextNum;
+        do {
+          nextNum = Math.floor(Math.random() * 75) + 1;
+        } while (calledNumbers.includes(nextNum));
+
+        calledNumbers.push(nextNum);
+        document.getElementById("currentBall").innerText = nextNum;
+        document.getElementById("calledHistory").innerText =
+          "ዝወጹ ቁጽርታት: " + calledNumbers.slice(-10).join(", ");
+
+        // ናይቲ ቁጽሪ ድምጺ የስምዕ
+        playNumberSound(nextNum);
+
+        // ንኣብነት ድሕሪ 20 ቁጽሪ ሓደ ሰዓራይ ተረኺቡ ኢሉ ናብ ሓድሽ ዙር ይምለስ
+        if (calledNumbers.length >= 20) {
+          endRoundAndReset();
+        }
+      }, 3000);
+    }
+
+    function endRoundAndReset() {
+      clearInterval(drawInterval);
+      const badge = document.getElementById("statusBadge");
+      badge.innerHTML = "🏆 ቢንጎ! ሓድሽ ዙር ይጅምር ኣሎ...";
+
+      setTimeout(() => {
+        // ን 24/7 ቀጻሊ ዙር ዳግማይ ምድላው
   
