@@ -321,8 +321,8 @@
       if (!isSoundOn) return;
       const letter = getBingoLetter(num);
       try {
-        const audio = new Audio(`sounds/${num}.mp3`);
-        audio.play().catch(() => {
+        const audio = new Audio("sounds/" + num + ".mp3");
+        audio.play().catch(function() {
           speakNumber(letter, num);
         });
       } catch (error) {
@@ -332,9 +332,9 @@
 
     function speakNumber(letter, num) {
       try {
-        if ('speechSynthesis' in window) {
+        if ("speechSynthesis" in window) {
           window.speechSynthesis.cancel();
-          const msg = new SpeechSynthesisUtterance(`${letter} ... ${num}`);
+          const msg = new SpeechSynthesisUtterance(letter + " ... " + num);
           msg.lang = "en-US";
           msg.rate = 0.95;
           window.speechSynthesis.speak(msg);
@@ -351,7 +351,7 @@
       } else {
         btn.innerText = "🔇 ድምፅ ዝጉ";
         btn.classList.add("muted");
-        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       }
     }
 
@@ -362,17 +362,13 @@
         return seed / 233280;
       }
 
-      const ranges = [,
- ,
- ,
- ,
-        [61, 75]
-      ];
+      const starts =;
+      const ends =;
 
       let cols = [];
       for (let c = 0; c < 5; c++) {
         let pool = [];
-        for (let n = ranges[c][0]; n <= ranges[c][1]; n++) {
+        for (let n = starts[c]; n <= ends[c]; n++) {
           pool.push(n);
         }
         for (let i = pool.length - 1; i > 0; i--) {
@@ -392,4 +388,6 @@
             row.push(0);
           } else {
             row.push(cols[c][r]);
+          }
+        }
     
