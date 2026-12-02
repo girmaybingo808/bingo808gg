@@ -16,234 +16,43 @@
       align-items: center;
       padding: 12px;
     }
-    .header {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
+    .header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
     .title { font-size: 22px; font-weight: bold; }
-    .live-badge {
-      background: #16a34a;
-      color: white;
-      padding: 4px 10px;
-      border-radius: 20px;
-      font-size: 12px;
-      font-weight: bold;
-    }
-    .top-controls {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      width: 100%;
-      max-width: 420px;
-      margin-bottom: 10px;
-    }
-    .sound-btn {
-      background: #16a34a;
-      color: white;
-      border: none;
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-weight: bold;
-      cursor: pointer;
-    }
+    .live-badge { background: #16a34a; color: white; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+    .top-controls { display: flex; justify-content: space-between; align-items: center; width: 100%; max-width: 420px; margin-bottom: 10px; }
+    .sound-btn { background: #16a34a; color: white; border: none; padding: 8px 14px; border-radius: 8px; font-weight: bold; cursor: pointer; }
     .sound-btn.muted { background: #dc2626; }
-    .info-bar {
-      background: #1e293b;
-      color: white;
-      width: 100%;
-      max-width: 420px;
-      padding: 10px 14px;
-      border-radius: 10px;
-      display: flex;
-      justify-content: space-between;
-      font-weight: bold;
-      font-size: 14px;
-      margin-bottom: 10px;
-    }
-    .pattern-bar {
-      background: #fef3c7;
-      border: 1px solid #f59e0b;
-      color: #92400e;
-      width: 100%;
-      max-width: 420px;
-      padding: 8px;
-      border-radius: 8px;
-      text-align: center;
-      font-size: 13px;
-      font-weight: bold;
-      margin-bottom: 12px;
-    }
-    .card-box {
-      background: white;
-      width: 100%;
-      max-width: 420px;
-      padding: 16px;
-      border-radius: 15px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-      text-align: center;
-    }
-    .timer-pill {
-      background: #ef4444;
-      color: white;
-      padding: 9px 18px;
-      border-radius: 25px;
-      font-weight: bold;
-      font-size: 15px;
-      display: inline-block;
-      margin-bottom: 14px;
-    }
+    .info-bar { background: #1e293b; color: white; width: 100%; max-width: 420px; padding: 10px 14px; border-radius: 10px; display: flex; justify-content: space-between; font-weight: bold; font-size: 14px; margin-bottom: 10px; }
+    .pattern-bar { background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; width: 100%; max-width: 420px; padding: 8px; border-radius: 8px; text-align: center; font-size: 12px; font-weight: bold; margin-bottom: 12px; }
+    .card-box { background: white; width: 100%; max-width: 420px; padding: 16px; border-radius: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); text-align: center; }
+    .timer-pill { background: #ef4444; color: white; padding: 9px 18px; border-radius: 25px; font-weight: bold; font-size: 15px; display: inline-block; margin-bottom: 14px; }
     .timer-pill.playing { background: #2563eb; }
     .timer-pill.winner { background: #16a34a; }
-    .input-row {
-      display: flex;
-      gap: 8px;
-      justify-content: center;
-      margin-bottom: 10px;
-    }
-    input[type="number"] {
-      width: 65%;
-      padding: 10px;
-      border: 2px solid #f59e0b;
-      border-radius: 10px;
-      font-size: 16px;
-      text-align: center;
-      outline: none;
-    }
-    .select-btn {
-      background: #7e22ce;
-      color: white;
-      border: none;
-      padding: 10px 18px;
-      border-radius: 10px;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    .select-btn:disabled {
-      background: #94a3b8;
-      cursor: not-allowed;
-    }
-    .selected-count {
-      color: #2563eb;
-      font-weight: bold;
-      margin-top: 6px;
-      font-size: 14px;
-    }
-    .selected-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      justify-content: center;
-      margin-top: 8px;
-    }
-    .cartela-tag {
-      background: #f3e8ff;
-      color: #6b21a8;
-      border: 1px solid #c084fc;
-      padding: 4px 9px;
-      border-radius: 8px;
-      font-weight: bold;
-      font-size: 13px;
-    }
-    .game-board {
-      margin-top: 15px;
-      padding-top: 12px;
-      border-top: 1px solid #e2e8f0;
-      display: none;
-    }
-    .current-ball {
-      width: 82px;
-      height: 82px;
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      color: white;
-      font-size: 24px;
-      font-weight: bold;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 8px auto;
-      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.45);
-      border: 3px solid #fef3c7;
-    }
-    .history-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      justify-content: center;
-      margin-top: 8px;
-    }
-    .hist-pill {
-      background: #e2e8f0;
-      color: #334155;
-      padding: 3px 8px;
-      border-radius: 12px;
-      font-size: 12px;
-      font-weight: bold;
-    }
-    .boards-container {
-      display: flex;
-      flex-direction: column;
-      gap: 15px;
-      margin-top: 15px;
-    }
-    .bingo-card {
-      background: #f8fafc;
-      border: 2px solid #cbd5e1;
-      border-radius: 12px;
-      padding: 10px;
-    }
-    .bingo-card.win-card {
-      border-color: #16a34a;
-      background: #f0fdf4;
-    }
-    .card-header-title {
-      font-weight: bold;
-      color: #475569;
-      margin-bottom: 6px;
-      font-size: 14px;
-      display: flex;
-      justify-content: space-between;
-    }
-    .bingo-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 4px;
-    }
-    .grid-head {
-      background: #1e293b;
-      color: white;
-      font-weight: bold;
-      padding: 6px 0;
-      border-radius: 6px;
-      font-size: 15px;
-    }
+    .input-row { display: flex; gap: 8px; justify-content: center; margin-bottom: 10px; }
+    input[type="number"] { width: 65%; padding: 10px; border: 2px solid #f59e0b; border-radius: 10px; font-size: 16px; text-align: center; outline: none; }
+    .select-btn { background: #7e22ce; color: white; border: none; padding: 10px 18px; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; }
+    .select-btn:disabled { background: #94a3b8; cursor: not-allowed; }
+    .selected-count { color: #2563eb; font-weight: bold; margin-top: 6px; font-size: 14px; }
+    .selected-list { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 8px; }
+    .cartela-tag { background: #f3e8ff; color: #6b21a8; border: 1px solid #c084fc; padding: 4px 9px; border-radius: 8px; font-weight: bold; font-size: 13px; }
+    .game-board { margin-top: 15px; padding-top: 12px; border-top: 1px solid #e2e8f0; display: none; }
+    .current-ball { width: 82px; height: 82px; background: linear-gradient(135deg, #f59e0b, #d97706); color: white; font-size: 24px; font-weight: bold; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 8px auto; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.45); border: 3px solid #fef3c7; }
+    .history-pills { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; margin-top: 8px; }
+    .hist-pill { background: #e2e8f0; color: #334155; padding: 3px 8px; border-radius: 12px; font-size: 12px; font-weight: bold; }
+    .boards-container { display: flex; flex-direction: column; gap: 15px; margin-top: 15px; }
+    .bingo-card { background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 12px; padding: 10px; }
+    .bingo-card.win-card { border-color: #16a34a; background: #f0fdf4; }
+    .card-header-title { font-weight: bold; color: #475569; margin-bottom: 6px; font-size: 14px; display: flex; justify-content: space-between; }
+    .bingo-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+    .grid-head { background: #1e293b; color: white; font-weight: bold; padding: 6px 0; border-radius: 6px; font-size: 15px; }
     .grid-head.b { background: #2563eb; }
     .grid-head.i { background: #dc2626; }
     .grid-head.n { background: #16a34a; }
     .grid-head.g { background: #d97706; }
     .grid-head.o { background: #7e22ce; }
-    .grid-cell {
-      background: white;
-      border: 1px solid #cbd5e1;
-      padding: 9px 0;
-      border-radius: 6px;
-      font-weight: bold;
-      font-size: 15px;
-      color: #1e293b;
-    }
-    .grid-cell.marked {
-      background: #16a34a;
-      color: white;
-      border-color: #15803d;
-    }
-    .grid-cell.free {
-      background: #f59e0b;
-      color: white;
-      font-size: 12px;
-    }
+    .grid-cell { background: white; border: 1px solid #cbd5e1; padding: 9px 0; border-radius: 6px; font-weight: bold; font-size: 15px; color: #1e293b; }
+    .grid-cell.marked { background: #16a34a; color: white; border-color: #15803d; }
+    .grid-cell.free { background: #f59e0b; color: white; font-size: 12px; }
     .msg { color: #dc2626; font-size: 13px; margin-top: 6px; min-height: 18px; }
   </style>
 </head>
@@ -256,17 +65,17 @@
 
   <div class="top-controls">
     <div>ቀሪ ሂሳብ: <strong id="balanceText">1000</strong> ብር</div>
-    <button id="soundToggleBtn" class="sound-btn" onclick="toggleSound()">🔊 ድምፅ ክፍት</button>
+    <button id="soundToggleBtn" class="sound-btn">🔊 ድምፅ ክፍት</button>
   </div>
 
   <div class="info-bar">
-    <span>👤 ተጫዋቾች: <span id="playerCount">808</span></span>
+    <span>👤 ተጫዋቾች: 808</span>
     <span>💰 100 ብር</span>
     <span>AUTO BINGO</span>
   </div>
 
   <div class="pattern-bar">
-    🎯 የማሸነፊያ ህጎች: መስመር (Line) | የውጪ ዙሪያ (Outer) | የውስጥ ዙሪያ (Inner)
+    🎯 የማሸነፊያ ህጎች: አግድም | ቁልቁል | ሰያፍ | Outer Corner | Inner Corner
   </div>
 
   <div class="card-box">
@@ -274,7 +83,7 @@
 
     <div class="input-row">
       <input type="number" id="cartelaInput" placeholder="ቁጥር (1-808)" min="1" max="808" />
-      <button id="selectBtn" class="select-btn" onclick="selectCartela()">ምረጥ</button>
+      <button id="selectBtn" class="select-btn">ምረጥ</button>
     </div>
 
     <div id="errorMsg" class="msg"></div>
@@ -292,107 +101,121 @@
   </div>
 
   <script>
-    try {
-      if (window.Telegram && window.Telegram.WebApp) {
-        window.Telegram.WebApp.expand();
-      }
-    } catch (e) {}
-
-    var balance = 1000;
-    var selectedCartelas = [];
-    var MAX_CARTELAS = 8;
-    var CARD_PRICE = 100;
-
-    var isSoundOn = true;
-    var gameState = "SELECTING";
-    var timeLeft = 38;
-    var drawInterval = null;
-    var calledNumbers = [];
-
-    function getBingoLetter(num) {
-      if (num <= 15) return "B";
-      if (num <= 30) return "I";
-      if (num <= 45) return "N";
-      if (num <= 60) return "G";
-      return "O";
-    }
-
-    function playNumberSound(num) {
-      if (!isSoundOn) return;
-      var letter = getBingoLetter(num);
+    window.addEventListener("DOMContentLoaded", function() {
       try {
-        var audio = new Audio("sounds/" + num + ".mp3");
-        audio.play().catch(function() {
-          speakNumber(letter, num);
-        });
-      } catch (error) {
-        speakNumber(letter, num);
-      }
-    }
-
-    function speakNumber(letter, num) {
-      try {
-        if ("speechSynthesis" in window) {
-          window.speechSynthesis.cancel();
-          var msg = new SpeechSynthesisUtterance(letter + " " + num);
-          msg.lang = "en-US";
-          msg.rate = 0.95;
-          window.speechSynthesis.speak(msg);
+        if (window.Telegram && window.Telegram.WebApp) {
+          window.Telegram.WebApp.expand();
         }
       } catch (e) {}
-    }
 
-    function toggleSound() {
-      isSoundOn = !isSoundOn;
-      var btn = document.getElementById("soundToggleBtn");
-      if (isSoundOn) {
-        btn.textContent = "🔊 ድምፅ ክፍት";
-        btn.classList.remove("muted");
-      } else {
-        btn.textContent = "🔇 ድምፅ ዝጉ";
-        btn.classList.add("muted");
-        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      var balance = 1000;
+      var selectedCartelas = [];
+      var MAX_CARTELAS = 8;
+      var CARD_PRICE = 100;
+      var isSoundOn = true;
+      var gameState = "SELECTING";
+      var timeLeft = 38;
+      var drawInterval = null;
+      var calledNumbers = [];
+
+      var soundBtn = document.getElementById("soundToggleBtn");
+      var selectBtn = document.getElementById("selectBtn");
+      var cartelaInput = document.getElementById("cartelaInput");
+      var errorMsg = document.getElementById("errorMsg");
+      var balanceText = document.getElementById("balanceText");
+      var selectedCount = document.getElementById("selectedCount");
+      var selectedList = document.getElementById("selectedList");
+      var statusBadge = document.getElementById("statusBadge");
+      var gameBoard = document.getElementById("gameBoard");
+      var currentBall = document.getElementById("currentBall");
+      var calledHistory = document.getElementById("calledHistory");
+      var boardsContainer = document.getElementById("boardsContainer");
+
+      function getBingoLetter(num) {
+        if (num <= 15) return "B";
+        if (num <= 30) return "I";
+        if (num <= 45) return "N";
+        if (num <= 60) return "G";
+        return "O";
       }
-    }
 
-    function generateCartelaGrid(cartelaId) {
-      var seed = cartelaId * 9301 + 49297;
-      function seededRandom() {
-        seed = (seed * 9301 + 49297) % 233280;
-        return seed / 233280;
-      }
-
-      var cols = [];
-      for (var c = 0; c < 5; c++) {
-        var minVal = c * 15 + 1;
-        var maxVal = minVal + 14;
-        var pool = [];
-        for (var n = minVal; n <= maxVal; n++) {
-          pool.push(n);
+      function playNumberSound(num) {
+        if (!isSoundOn) return;
+        var letter = getBingoLetter(num);
+        try {
+          var audio = new Audio("sounds/" + num + ".mp3");
+          audio.play().catch(function() {
+            speakNumber(letter, num);
+          });
+        } catch (error) {
+          speakNumber(letter, num);
         }
-        for (var i = pool.length - 1; i > 0; i--) {
-          var j = Math.floor(seededRandom() * (i + 1));
-          var temp = pool[i];
-          pool[i] = pool[j];
-          pool[j] = temp;
-        }
-        cols.push(pool.slice(0, 5));
       }
 
-      var grid = [];
-      for (var r = 0; r < 5; r++) {
-        var row = [];
-        for (var col = 0; col < 5; col++) {
-          if (r === 2 && col === 2) {
-            row.push(0);
-          } else {
-            row.push(cols[col][r]);
+      function speakNumber(letter, num) {
+        try {
+          if ("speechSynthesis" in window) {
+            window.speechSynthesis.cancel();
+            var msg = new SpeechSynthesisUtterance(letter + " " + num);
+            msg.lang = "en-US";
+            msg.rate = 0.95;
+            window.speechSynthesis.speak(msg);
           }
-        }
-        grid.push(row);
+        } catch (e) {}
       }
-      return grid;
-    }
 
-    function selectCartela() {
+      soundBtn.addEventListener("click", function() {
+        isSoundOn = !isSoundOn;
+        if (isSoundOn) {
+          soundBtn.textContent = "🔊 ድምፅ ክፍት";
+          soundBtn.classList.remove("muted");
+        } else {
+          soundBtn.textContent = "🔇 ድምፅ ዝጉ";
+          soundBtn.classList.add("muted");
+          if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        }
+      });
+
+      function generateCartelaGrid(cartelaId) {
+        var seed = cartelaId * 9301 + 49297;
+        function seededRandom() {
+          seed = (seed * 9301 + 49297) % 233280;
+          return seed / 233280;
+        }
+        var cols = [];
+        for (var c = 0; c < 5; c++) {
+          var minVal = c * 15 + 1;
+          var maxVal = minVal + 14;
+          var pool = [];
+          for (var n = minVal; n <= maxVal; n++) {
+            pool.push(n);
+          }
+          for (var i = pool.length - 1; i > 0; i--) {
+            var j = Math.floor(seededRandom() * (i + 1));
+            var temp = pool[i];
+            pool[i] = pool[j];
+            pool[j] = temp;
+          }
+          cols.push(pool.slice(0, 5));
+        }
+        var grid = [];
+        for (var r = 0; r < 5; r++) {
+          var row = [];
+          for (var col = 0; col < 5; col++) {
+            if (r === 2 && col === 2) {
+              row.push(0);
+            } else {
+              row.push(cols[col][r]);
+            }
+          }
+          grid.push(row);
+        }
+        return grid;
+      }
+
+      selectBtn.addEventListener("click", function() {
+        var num = parseInt(cartelaInput.value, 10);
+        errorMsg.textContent = "";
+
+        if (gameState !== "SELECTING") {
     
