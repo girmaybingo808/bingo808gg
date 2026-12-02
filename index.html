@@ -362,8 +362,8 @@
         return seed / 233280;
       }
 
-      const starts =;
-      const ends =;
+      const starts = "1,16,31,46,61".split(",").map(Number);
+      const ends = "15,30,45,60,75".split(",").map(Number);
 
       let cols = [];
       for (let c = 0; c < 5; c++) {
@@ -388,6 +388,4 @@
             row.push(0);
           } else {
             row.push(cols[c][r]);
-          }
-        }
     
