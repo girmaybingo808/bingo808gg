@@ -45,7 +45,6 @@ input{width:65%;padding:10px;border:2px solid #f59e0b;border-radius:10px;font-si
 </style>
 </head>
 <body>
-<div id="dbg" style="display:none;background:#dc2626;color:#fff;padding:8px;width:100%;max-width:420px;border-radius:8px;margin-bottom:8px;font-size:12px"></div>
 <div class="header"><div class="title">🎱 ሀበሻ ቢንጎ</div><div class="live">● 24/7 LIVE</div></div>
 <div class="top"><div>ቀሪ ሂሳብ: <strong id="bal">1000</strong> ብር</div><button id="sbtn" class="snd">🔊 ድምፅ ክፍት</button></div>
 <div class="bar"><span>👤 ተጫዋቾች: 808</span><span>💰 100 ብር</span><span>AUTO BINGO</span></div>
@@ -60,11 +59,6 @@ input{width:65%;padding:10px;border:2px solid #f59e0b;border-radius:10px;font-si
   <div id="cards" class="cards"></div>
 </div>
 <script>
-window.onerror = function(msg, url, line) {
-  var d = document.getElementById("dbg");
-  if (d) { d.style.display = "block"; d.textContent = "Error L" + line + ": " + msg; }
-};
-
 var bal = 1000;
 var list = Array();
 var snd = true;
@@ -269,4 +263,13 @@ setInterval(function() {
 function startPlay() {
   st = "PLAY";
   called = Array();
+  document.getElementById("sel").disabled = true;
+  document.getElementById("inp").disabled = true;
+  document.getElementById("brd").style.display = "block";
+
+  var b = document.getElementById("badge");
+  b.className = "pill play";
+  b.textContent = "🎱 ጨዋታ ተጀምሯል (Auto Bingo)...";
+
+  iv = setInterval(function() {
   
