@@ -184,7 +184,6 @@
     <div class="selected-count">የተመረጡ:- <span id="selectedCount">0</span> / 8</div>
     <div id="selectedList" class="selected-list"></div>
 
-    <!-- ጸወታ ምስ ጀመረ ዝርአ ቁጽሪ -->
     <div id="gameBoard" class="game-board">
       <div>ዝወጸ ቁጽሪ (Called Number)</div>
       <div id="currentBall" class="current-ball">--</div>
@@ -193,44 +192,39 @@
   </div>
 
   <script>
-    // Telegram WebApp ምድላው
-    if (window.Telegram && window.Telegram.WebApp) {
-      window.Telegram.WebApp.expand();
-    }
+    try {
+      if (window.Telegram && window.Telegram.WebApp) {
+        window.Telegram.WebApp.expand();
+      }
+    } catch (e) {}
 
-    // 1. ናይ ጸወታ ተለዋወጥቲ (Variables)
     let balance = 1000;
     let selectedCartelas = [];
     const MAX_CARTELAS = 8;
     const CARD_PRICE = 100;
 
     let isSoundOn = true;
-    let gameState = "SELECTING"; // "SELECTING" ወይ "PLAYING"
+    let gameState = "SELECTING";
     let timeLeft = 38;
     let drawInterval = null;
     let calledNumbers = [];
 
-    // 2. ናይ ድምጺ ፋንክሽን (ነቲ ጸወታ ከየቋርጽ ብ try-catch ዝተሓለወ)
     function playNumberSound(num) {
       if (!isSoundOn) return;
-
       try {
-        // ኣብ 'sounds/' ዝብል ፎልደር 1.mp3 ክሳብ 75.mp3 እንተሃልዩካ ይጻወት
         const audio = new Audio(`sounds/${num}.mp3`);
-        audio.play().catch((err) => {
-          // ፋይል እንተዘይተረኺቡ ወይ ብራውዘር እንተዓጊትዎ ጌጋ ከይፈጠረ ይሓልፍ
-          console.warn("Audio file missing or blocked:", err);
+        audio.play().catch(() => {
           speakFallback(num);
         });
       } catch (error) {
-        console.error("Sound system error:", error);
+        speakFallback(num);
       }
     }
 
-    // ናይ MP3 ፋይል እንተዘይብልካ ብድምጺ ዘንብብ ተለዋዋጢ (Fallback)
     function speakFallback(num) {
       try {
         if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
           const msg = new SpeechSynthesisUtterance(String(num));
           msg.rate = 1.0;
           window.speechSynthesis.speak(msg);
@@ -238,22 +232,18 @@
       } catch (e) {}
     }
 
-    // ድምጺ መኽፈትን መዕጸውን
     function toggleSound() {
       isSoundOn = !isSoundOn;
       const btn = document.getElementById("soundToggleBtn");
       if (isSoundOn) {
         btn.innerText = "🔊 ድምፅ ክፍት";
         btn.classList.remove("muted");
-        // ብራውዘር ድምጺ ንኽፈቅድ ንእሽቶ ፈተነ
-        playNumberSound("click");
       } else {
         btn.innerText = "🔇 ድምፅ ዝጉ";
         btn.classList.add("muted");
       }
     }
 
-    // 3. ካርቴላ መምረጺ ፋንክሽን (Select Cartela)
     function selectCartela() {
       const input = document.getElementById("cartelaInput");
       const errorMsg = document.getElementById("errorMsg");
@@ -282,7 +272,6 @@
         return;
       }
 
-      // ካርቴላ ምምዝጋብን ሒሳብ ምቑራጽን
       selectedCartelas.push(num);
       balance -= CARD_PRICE;
 
@@ -304,7 +293,6 @@
       });
     }
 
-    // 4. 24/7 ቀጻሊ ናይ ጸወታ ዑደት (24/7 Loop)
     function start247Loop() {
       setInterval(() => {
         if (gameState === "SELECTING") {
@@ -329,7 +317,6 @@
       badge.classList.add("playing");
       badge.innerHTML = "🎱 ጸወታ ይካየድ ኣሎ (LIVE)...";
 
-      // ነፍሲ ወከፍ 3 ሰከንድ ሓድሽ ቁጽሪ የውጽእ
       drawInterval = setInterval(() => {
         if (calledNumbers.length >= 75) {
           endRoundAndReset();
@@ -346,10 +333,8 @@
         document.getElementById("calledHistory").innerText =
           "ዝወጹ ቁጽርታት: " + calledNumbers.slice(-10).join(", ");
 
-        // ናይቲ ቁጽሪ ድምጺ የስምዕ
         playNumberSound(nextNum);
 
-        // ንኣብነት ድሕሪ 20 ቁጽሪ ሓደ ሰዓራይ ተረኺቡ ኢሉ ናብ ሓድሽ ዙር ይምለስ
         if (calledNumbers.length >= 20) {
           endRoundAndReset();
         }
@@ -362,5 +347,23 @@
       badge.innerHTML = "🏆 ቢንጎ! ሓድሽ ዙር ይጅምር ኣሎ...";
 
       setTimeout(() => {
-        // ን 24/7 ቀጻሊ ዙር ዳግማይ ምድላው
-  
+        gameState = "SELECTING";
+        timeLeft = 38;
+        selectedCartelas = [];
+        renderSelectedCartelas();
+
+        document.getElementById("selectedCount").innerText = "0";
+        document.getElementById("selectBtn").disabled = false;
+        document.getElementById("cartelaInput").disabled = false;
+        document.getElementById("gameBoard").style.display = "none";
+        document.getElementById("currentBall").innerText = "--";
+
+        badge.classList.remove("playing");
+        badge.innerHTML = `⏳ ካርቴላ መምረጫ:- <span id="timerText">${timeLeft}</span>s`;
+      }, 4000);
+    }
+
+    start247Loop();
+  </script>
+</body>
+</html>
