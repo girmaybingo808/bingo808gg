@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ti">
+<html lang="am">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -60,6 +60,19 @@
       justify-content: space-between;
       font-weight: bold;
       font-size: 14px;
+      margin-bottom: 10px;
+    }
+    .pattern-bar {
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      color: #92400e;
+      width: 100%;
+      max-width: 420px;
+      padding: 8px;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: bold;
       margin-bottom: 12px;
     }
     .card-box {
@@ -170,7 +183,6 @@
       font-size: 12px;
       font-weight: bold;
     }
-    /* 5x5 ቢንጎ ካርቴላ ሰሌዳ */
     .boards-container {
       display: flex;
       flex-direction: column;
@@ -243,14 +255,18 @@
   </div>
 
   <div class="top-controls">
-    <div>ሒሳብ: <strong id="balanceText">1000</strong> ብር</div>
+    <div>ቀሪ ሂሳብ: <strong id="balanceText">1000</strong> ብር</div>
     <button id="soundToggleBtn" class="sound-btn" onclick="toggleSound()">🔊 ድምፅ ክፍት</button>
   </div>
 
   <div class="info-bar">
     <span>👤 ተጫዋቾች: <span id="playerCount">808</span></span>
     <span>💰 100 ብር</span>
-    <span>24/7 LIVE</span>
+    <span>AUTO BINGO</span>
+  </div>
+
+  <div class="pattern-bar">
+    🎯 የማሸነፊያ ህጎች: መስመር (Line) | የውጪ ዙሪያ (Outer) | የውስጥ ዙሪያ (Inner)
   </div>
 
   <div class="card-box">
@@ -266,14 +282,12 @@
     <div class="selected-count">የተመረጡ:- <span id="selectedCount">0</span> / 8</div>
     <div id="selectedList" class="selected-list"></div>
 
-    <!-- ዝወጸ ቁጽሪ -->
     <div id="gameBoard" class="game-board">
-      <div style="font-size: 14px; font-weight: bold;">ዝወጸ ቁጽሪ (Called Number)</div>
+      <div style="font-size: 14px; font-weight: bold;">የወጣ ቁጥር (Auto Bingo)</div>
       <div id="currentBall" class="current-ball">--</div>
       <div id="calledHistory" class="history-pills"></div>
     </div>
 
-    <!-- 5x5 ቢንጎ ካርቴላታት -->
     <div id="boardsContainer" class="boards-container"></div>
   </div>
 
@@ -285,7 +299,7 @@
     } catch (e) {}
 
     let balance = 1000;
-    let selectedCartelas = []; // { id: number, grid: number[][] }
+    let selectedCartelas = [];
     const MAX_CARTELAS = 8;
     const CARD_PRICE = 100;
 
@@ -295,7 +309,6 @@
     let drawInterval = null;
     let calledNumbers = [];
 
-    // 1. ንቁጽሪ ናብ B-I-N-G-O ፊደል መቐየሪ
     function getBingoLetter(num) {
       if (num >= 1 && num <= 15) return "B";
       if (num >= 16 && num <= 30) return "I";
@@ -304,14 +317,10 @@
       return "O";
     }
 
-    // 2. ናይ ቁጽርን ፊደልን ድምጺ (Sound of B-I-N-G-O + Number)
     function playNumberSound(num) {
       if (!isSoundOn) return;
       const letter = getBingoLetter(num);
-      const label = `${letter}-${num}`;
-
       try {
-        // መጀመርታ 'sounds/12.mp3' ይፍትን
         const audio = new Audio(`sounds/${num}.mp3`);
         audio.play().catch(() => {
           speakNumber(letter, num);
@@ -328,7 +337,6 @@
           const msg = new SpeechSynthesisUtterance(`${letter} ... ${num}`);
           msg.lang = "en-US";
           msg.rate = 0.95;
-          msg.pitch = 1.1;
           window.speechSynthesis.speak(msg);
         }
       } catch (e) {}
@@ -340,7 +348,6 @@
       if (isSoundOn) {
         btn.innerText = "🔊 ድምፅ ክፍት";
         btn.classList.remove("muted");
-        speakNumber("Bingo", "Sound On");
       } else {
         btn.innerText = "🔇 ድምፅ ዝጉ";
         btn.classList.add("muted");
@@ -348,7 +355,6 @@
       }
     }
 
-    // 3. ንነፍሲ ወከፍ ካርቴላ ቁጽሪ (#1-#808) ፍሉይ 5x5 ሰሌዳ ምፍጣር
     function generateCartelaGrid(cartelaId) {
       let seed = cartelaId * 9301 + 49297;
       function seededRandom() {
@@ -356,26 +362,34 @@
         return seed / 233280;
       }
 
-      const ranges = [,   // B,  // I,  // N,  // G
-        [61, 75]   // O
+      const ranges = [,
+ ,
+ ,
+ ,
+        [61, 75]
       ];
 
       let cols = [];
       for (let c = 0; c < 5; c++) {
         let pool = [];
-        for (let n = ranges[c][0]; n <= ranges[c][1]; n++) pool.push(n);
-        // Shuffle using seed
+        for (let n = ranges[c][0]; n <= ranges[c][1]; n++) {
+          pool.push(n);
+        }
         for (let i = pool.length - 1; i > 0; i--) {
           const j = Math.floor(seededRandom() * (i + 1));
-          [pool[i], pool[j]] = [pool[j], pool[i]];
+          const temp = pool[i];
+          pool[i] = pool[j];
+          pool[j] = temp;
         }
         cols.push(pool.slice(0, 5));
       }
 
-      // ናብ 5x5 መስመራት ምቕያር (ማእከላይ FREE = 0)
       let grid = [];
       for (let r = 0; r < 5; r++) {
         let row = [];
         for (let c = 0; c < 5; c++) {
           if (r === 2 && c === 2) {
+            row.push(0);
+          } else {
+            row.push(cols[c][r]);
     
