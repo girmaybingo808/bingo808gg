@@ -310,10 +310,10 @@
     var calledNumbers = [];
 
     function getBingoLetter(num) {
-      if (num >= 1 && num <= 15) return "B";
-      if (num >= 16 && num <= 30) return "I";
-      if (num >= 31 && num <= 45) return "N";
-      if (num >= 46 && num <= 60) return "G";
+      if (num <= 15) return "B";
+      if (num <= 30) return "I";
+      if (num <= 45) return "N";
+      if (num <= 60) return "G";
       return "O";
     }
 
@@ -346,10 +346,10 @@
       isSoundOn = !isSoundOn;
       var btn = document.getElementById("soundToggleBtn");
       if (isSoundOn) {
-        btn.innerText = "\uD83D\uDD0A \u12F5\u121D\u133D \u12AD\u134D\u1275";
+        btn.textContent = "🔊 ድምፅ ክፍት";
         btn.classList.remove("muted");
       } else {
-        btn.innerText = "\uD83D\uDD07 \u12F5\u121D\u133D \u12DD\u1309";
+        btn.textContent = "🔇 ድምፅ ዝጉ";
         btn.classList.add("muted");
         if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       }
@@ -362,13 +362,12 @@
         return seed / 233280;
       }
 
-      var starts =;
-      var ends =;
-
       var cols = [];
       for (var c = 0; c < 5; c++) {
+        var minVal = c * 15 + 1;
+        var maxVal = minVal + 14;
         var pool = [];
-        for (var n = starts[c]; n <= ends[c]; n++) {
+        for (var n = minVal; n <= maxVal; n++) {
           pool.push(n);
         }
         for (var i = pool.length - 1; i > 0; i--) {
@@ -387,4 +386,13 @@
           if (r === 2 && col === 2) {
             row.push(0);
           } else {
+            row.push(cols[col][r]);
+          }
+        }
+        grid.push(row);
+      }
+      return grid;
+    }
+
+    function selectCartela() {
     
