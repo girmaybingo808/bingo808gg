@@ -27,11 +27,9 @@ button.bt:disabled{background:#94a3b8}
 .ti{background:#f3e8ff;color:#6b21a8;border:1px solid #c084fc;padding:4px 9px;border-radius:8px;font-weight:bold;font-size:13px}
 .er{color:#dc2626;font-size:13px;margin-top:4px;min-height:16px}
 .sec-title{font-weight:bold;font-size:13px;color:#334155;margin:12px 0 6px;text-align:left}
-/* 1-808 ካርቴላ መምረጫ ሰሌዳ */
 .c-table{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;max-height:190px;overflow-y:auto;background:#f8fafc;padding:6px;border:1px solid #cbd5e1;border-radius:10px}
 .c-num{background:#fff;border:1px solid #cbd5e1;padding:6px 0;border-radius:5px;font-size:12px;font-weight:bold;cursor:pointer;color:#1e293b}
 .c-num.picked{background:#7e22ce;color:#fff;border-color:#6b21a8}
-/* 1-75 ዝተጸውዑ ቁጽርታት ሰሌዳ */
 .m-board{background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:6px;margin-top:10px}
 .m-row{display:grid;grid-template-columns:26px repeat(15,1fr);gap:2px;margin-bottom:3px;align-items:center}
 .m-ltr{font-weight:bold;font-size:12px;color:#fff;padding:4px 0;border-radius:4px}
@@ -47,7 +45,6 @@ button.bt:disabled{background:#94a3b8}
 .gh{color:#fff;font-weight:bold;padding:6px 0;border-radius:6px;font-size:15px}
 .c0{background:#2563eb}.c1{background:#dc2626}.c2{background:#16a34a}.c3{background:#d97706}.c4{background:#7e22ce}
 .cl{background:#fff;border:1px solid #cbd5e1;padding:9px 0;border-radius:6px;font-weight:bold;font-size:15px}
-/* ቀያሕ ሕብሪ ምልክት (Red Soil Colour) */
 .cl.m{background:#b91c1c;color:#fff;border-color:#991b1b}
 .cl.f{background:#f59e0b;color:#fff;font-size:12px}
 </style>
@@ -63,178 +60,31 @@ button.bt:disabled{background:#94a3b8}
   <div id="er" class="er"></div>
   <div class="ct">የተመረጡ:- <span id="cnt">0</span> / 8</div>
   <div id="tg" class="tg"></div>
-
-  <!-- 1-808 ካርቴላ መምረጫ ሰሌዳ -->
-  <div id="pickSec">
-    <div class="sec-title">📋 ካርቴላ ይምረጡ (1 - 808):</div>
-    <div id="cTable" class="c-table"></div>
-  </div>
-
-  <!-- ዝወጸ ቁጽርን 1-75 ሰሌዳን -->
-  <div id="bd" class="bd">
-    <div style="font-size:14px;font-weight:bold">የወጣ ቁጥር (Auto Bingo)</div>
-    <div id="bl" class="bl">--</div>
-    <div class="sec-title">🔢 የተጠሩ ቁጥሮች ሰሌዳ (1 - 75):</div>
-    <div id="mBoard" class="m-board"></div>
-  </div>
-
+  <div id="pickSec"><div class="sec-title">📋 ካርቴላ ይምረጡ (1 - 808):</div><div id="cTable" class="c-table"></div></div>
+  <div id="bd" class="bd"><div style="font-size:14px;font-weight:bold">የወጣ ቁጥር (Auto Bingo)</div><div id="bl" class="bl">--</div><div class="sec-title">🔢 የተጠሩ ቁጥሮች ሰሌዳ (1 - 75):</div><div id="mBoard" class="m-board"></div></div>
   <div id="cs" class="cs"></div>
 </div>
-
 <script>
 var bal=1000,ls="",snd=1,st=-1,cl="",lastCycle=-1,lastStep=-1,actx=null;
-
-function initAudio(){
-  try{
-    if(!actx){
-      var AC=window.AudioContext||window.webkitAudioContext;
-      if(AC)actx=new AC();
-    }
-    if(actx&&actx.state==="suspended")actx.resume();
-  }catch(e){}
-}
-
-function beep(freq,dur,type){
-  if(!snd)return;
-  initAudio();
-  try{
-    if(!actx)return;
-    var o=actx.createOscillator(),g=actx.createGain();
-    o.type=type||"sine";
-    o.frequency.value=freq;
-    g.gain.setValueAtTime(0.18,actx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+dur);
-    o.connect(g);g.connect(actx.destination);
-    o.start();o.stop(actx.currentTime+dur);
-  }catch(e){}
-}
-
+function initAudio(){try{if(!actx){var AC=window.AudioContext||window.webkitAudioContext;if(AC)actx=new AC();}if(actx&&actx.state==="suspended")actx.resume();}catch(e){}}
+function beep(freq,dur,type){if(!snd)return;initAudio();try{if(!actx)return;var o=actx.createOscillator(),g=actx.createGain();o.type=type||"sine";o.frequency.value=freq;g.gain.setValueAtTime(0.18,actx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+dur);o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+dur);}catch(e){}}
 function ltr(n){return n<=15?"B":n<=30?"I":n<=45?"N":n<=60?"G":"O";}
-
-function say(n){
-  if(!snd)return;
-  beep(520+(n*4),0.22,"triangle");
-  var t=ltr(n)+" "+n;
-  try{
-    var a=new Audio("sounds/"+n+".mp3");
-    a.play().catch(function(){spk(t);});
-  }catch(e){spk(t);}
-}
-
-function sayWin(){
-  if(!snd)return;
-  beep(523,0.18,"sine");
-  setTimeout(function(){beep(659,0.18,"sine");},180);
-  setTimeout(function(){beep(784,0.35,"sine");},360);
-  spk("Bingo! Winner!");
-}
-
-function spk(t){
-  try{
-    if("speechSynthesis"in window){
-      window.speechSynthesis.cancel();
-      var u=new SpeechSynthesisUtterance(t);
-      u.lang="en-US";
-      window.speechSynthesis.speak(u);
-    }
-  }catch(e){}
-}
-
-function togS(){
-  initAudio();
-  snd=snd?0:1;
-  var b=document.getElementById("sbtn");
-  b.textContent=snd?"🔊 ድምፅ ክፍት":"🔇 ድምፅ ዝጉ";
-  b.className=snd?"sb":"sb off";
-  if(snd)beep(600,0.15,"sine");
-}
-
-function buildCartelaTable(){
-  var tb=document.getElementById("cTable");
-  tb.innerHTML="";
-  for(var i=1;i<=808;i++){
-    var d=document.createElement("div");
-    d.className=(","+ls+",").indexOf(","+i+",")!==-1?"c-num picked":"c-num";
-    d.textContent=i;
-    d.setAttribute("onclick","pickNum("+i+")");
-    tb.appendChild(d);
-  }
-}
-
-function buildMasterBoard(){
-  var mb=document.getElementById("mBoard");
-  mb.innerHTML="";
-  var L="BINGO".split("");
-  for(var r=0;r<5;r++){
-    var row=document.createElement("div");
-    row.className="m-row";
-    var lh=document.createElement("div");
-    lh.className="m-ltr c"+r;
-    lh.textContent=L.slice(r,r+1).join("");
-    row.appendChild(lh);
-    for(var c=1;c<=15;c++){
-      var num=r*15+c;
-      var cell=document.createElement("div");
-      cell.className=hasNum(num)?"m-cell hit":"m-cell";
-      cell.textContent=num;
-      row.appendChild(cell);
-    }
-    mb.appendChild(row);
-  }
-}
-
-function getGrid(id){
-  var s=id*9301+49297;
-  function rn(){s=(s*9301+49297)%233280;return s/233280;}
-  var out="";
-  for(var c=0;c<5;c++){
-    var a=c*15+1,p="";
-    for(var n=a;n<a+15;n++)p+=(p?",":"")+n;
-    var arr=p.split(",");
-    for(var i=arr.length-1;i>0;i--){var j=Math.floor(rn()*(i+1)),x=arr.splice(j,1).join("");arr.push(x);}
-    out+=(out?";":"")+arr.slice(0,5).join(",");
-  }
-  return out;
-}
-
-function cellVal(gStr,r,c){
-  if(r===2&&c===2)return 0;
-  var cols=gStr.split(";"),col=cols.slice(c,c+1).join("").split(",");
-  return parseInt(col.slice(r,r+1).join(""),10);
-}
-
+function say(n){if(!snd)return;beep(520+(n*4),0.22,"triangle");var t=ltr(n)+" "+n;try{var a=new Audio("sounds/"+n+".mp3");a.play().catch(function(){spk(t);});}catch(e){spk(t);}}
+function sayWin(){if(!snd)return;beep(523,0.18,"sine");setTimeout(function(){beep(659,0.18,"sine");},180);setTimeout(function(){beep(784,0.35,"sine");},360);spk("Bingo! Winner!");}
+function spk(t){try{if("speechSynthesis"in window){window.speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang="en-US";window.speechSynthesis.speak(u);}}catch(e){}}
+function togS(){initAudio();snd=snd?0:1;var b=document.getElementById("sbtn");b.textContent=snd?"🔊 ድምፅ ክፍት":"🔇 ድምፅ ዝጉ";b.className=snd?"sb":"sb off";if(snd)beep(600,0.15,"sine");}
+function buildCartelaTable(){var tb=document.getElementById("cTable");if(!tb)return;var html="";for(var i=1;i<=808;i++){var cls=(","+ls+",").indexOf(","+i+",")!==-1?"c-num picked":"c-num";html+='<div class="'+cls+'" onclick="pickNum('+i+')">'+i+'</div>';}tb.innerHTML=html;}
+function buildMasterBoard(){var mb=document.getElementById("mBoard");if(!mb)return;var L="BINGO".split(""),html="";for(var r=0;r<5;r++){html+='<div class="m-row"><div class="m-ltr c'+r+'">'+L.slice(r,r+1).join("")+'</div>';for(var c=1;c<=15;c++){var num=r*15+c;var cls=hasNum(num)?"m-cell hit":"m-cell";html+='<div class="'+cls+'">'+num+'</div>';}html+='</div>';}mb.innerHTML=html;}
+ function getGrid(id){var s=id*9301+49297;function rn(){s=(s*9301+49297)%233280;return s/233280;}var out="";for(var c=0;c<5;c++){var a=c*15+1,p="";for(var n=a;n<a+15;n++)p+=(p?",":"")+n;var arr=p.split(",");for(var i=arr.length-1;i>0;i--){var j=Math.floor(rn()*(i+1)),x=arr.splice(j,1).join("");arr.push(x);}out+=(out?";":"")+arr.slice(0,5).join(",");}return out;}
+function cellVal(gStr,r,c){if(r===2&&c===2)return 0;var cols=gStr.split(";"),col=cols.slice(c,c+1).join("").split(",");return parseInt(col.slice(r,r+1).join(""),10);}
 function hasNum(n){return(","+cl+",").indexOf(","+n+",")!==-1;}
-
-function addByInp(){
-  var inp=document.getElementById("inp"),n=parseInt(inp.value,10);
-  inp.value="";
-  pickNum(n);
-}
-
-function pickNum(n){
-  initAudio();
-  var er=document.getElementById("er");
-  er.textContent="";
-  if(st!==0){er.textContent="ጨዋታ ተጀምሯል! ቀጣዩን ዙር ይጠብቁ።";return;}
-  if(isNaN(n)||n<1||n>808){er.textContent="ከ 1 እስከ 808 ያስገቡ";return;}
-  if((","+ls+",").indexOf(","+n+",")!==-1){er.textContent="ካርቴላ #"+n+" ቀድመው መርጠዋል";return;}
-  var arr=ls?ls.split(","):Array();
-  if(arr.length>=8){er.textContent="ከ 8 ካርቴላ በላይ አይቻልም";return;}
-  if(bal<100){er.textContent="በቂ ሂሳብ የለዎትም";return;}
-  ls+=(ls?",":"")+n;bal-=100;
-  beep(700,0.1,"sine");
-  document.getElementById("bal").textContent=bal;
-  document.getElementById("cnt").textContent=ls.split(",").length;
-  buildCartelaTable();
-  render();
-}
-
-function chkW(g){
-  function h(r,c){var v=cellVal(g,r,c);return v===0||hasNum(v);}
-  for(var i=0;i<5;i++){
-    if(h(i,0)&&h(i,1)&&h(i,2)&&h(i,3)&&h(i,4))return"አግድም";
-    if(h(0,i)&&h(1,i)&&h(2,i)&&h(3,i)&&h(4,i))return"ቁልቁል";
-  }
-  if(h(0,0)&&h(1,1)&&h(2,2)&&h(3,3)&&h(4,4))return"ሰያፍ";
-  if(h(0,4)&&h(1,3)&&h(2,2)&&h(3,1)&&h(4,0))return"ሰያፍ";
-  
+function addByInp(){var inp=document.getElementById("inp"),n=parseInt(inp.value,10);inp.value="";pickNum(n);}
+function pickNum(n){initAudio();var er=document.getElementById("er");er.textContent="";if(st!==0){er.textContent="ጨዋታ ተጀምሯል! ቀጣዩን ዙር ይጠብቁ።";return;}if(isNaN(n)||n<1||n>808){er.textContent="ከ 1 እስከ 808 ያስገቡ";return;}if((","+ls+",").indexOf(","+n+",")!==-1){er.textContent="ካርቴላ #"+n+" ቀድመው መርጠዋል";return;}var arr=ls?ls.split(","):Array();if(arr.length>=8){er.textContent="ከ 8 ካርቴላ በላይ አይቻልም";return;}if(bal<100){er.textContent="በቂ ሂሳብ የለዎትም";return;}ls+=(ls?",":"")+n;bal-=100;beep(700,0.1,"sine");document.getElementById("bal").textContent=bal;document.getElementById("cnt").textContent=ls.split(",").length;buildCartelaTable();render();}
+function chkW(g){function h(r,c){var v=cellVal(g,r,c);return v===0||hasNum(v);}for(var i=0;i<5;i++){if(h(i,0)&&h(i,1)&&h(i,2)&&h(i,3)&&h(i,4))return"አግድም";if(h(0,i)&&h(1,i)&&h(2,i)&&h(3,i)&&h(4,i))return"ቁልቁል";}if(h(0,0)&&h(1,1)&&h(2,2)&&h(3,3)&&h(4,4))return"ሰያፍ";if(h(0,4)&&h(1,3)&&h(2,2)&&h(3,1)&&h(4,0))return"ሰያፍ";if(h(0,0)&&h(0,4)&&h(4,0)&&h(4,4))return"Outer Corner";if(h(1,1)&&h(1,3)&&h(3,1)&&h(3,3))return"Inner Corner";return"";}
+function render(){var tg=document.getElementById("tg"),cs=document.getElementById("cs");tg.innerHTML="";cs.innerHTML="";if(!ls)return null;var ids=ls.split(","),win=null,L="BINGO".split("");for(var i=0;i<ids.length;i++){var id=parseInt(ids.slice(i,i+1).join(""),10),d=document.createElement("div");d.className="ti";d.textContent="ካርቴላ #"+id;tg.appendChild(d);var g=getGrid(id),wt=chkW(g);if(wt&&!win)win={id:id,t:wt};var cd=document.createElement("div");cd.className=wt?"cd w":"cd";cd.innerHTML='<div class="ch"><span>📋 ካርቴላ #'+id+'</span><span>'+(wt?'🏆 ቢንጎ! ('+wt+')':'')+'</span></div>';var gd=document.createElement("div");gd.className="gd";for(var k=0;k<5;k++){var hd=document.createElement("div");hd.className="gh c"+k;hd.textContent=L.slice(k,k+1).join("");gd.appendChild(hd);}for(var r=0;r<5;r++)for(var c=0;c<5;c++){var v=cellVal(g,r,c),el=document.createElement("div");if(v===0){el.className="cl f";el.textContent="FREE";}else{el.className=hasNum(v)?"cl m":"cl";el.textContent=v;}gd.appendChild(el);}cd.appendChild(gd);cs.appendChild(cd);}return win;}
+function getCycleSeq(cycle){var s=(cycle*1103515245+12345)%2147483647;function rn(){s=(s*1103515245+12345)%2147483647;return s/2147483647;}var p="";for(var n=1;n<=75;n++)p+=(p?",":"")+n;var arr=p.split(",");for(var i=arr.length-1;i>0;i--){var j=Math.floor(rn()*(i+1));var x=arr.splice(j,1).join("");arr.push(x);}return arr;}
+function tick247(){var nowSec=Math.floor(Date.now()/1000),cycleLen=160,cycle=Math.floor(nowSec/cycleLen),pos=nowSec%cycleLen,b=document.getElementById("bg");if(cycle!==lastCycle){lastCycle=cycle;lastStep=-1;ls="";cl="";document.getElementById("cnt").textContent="0";document.getElementById("bl").textContent="--";buildCartelaTable();render();}if(pos<38){if(st!==0){st=0;document.getElementById("sel").disabled=false;document.getElementById("inp").disabled=false;document.getElementById("pickSec").style.display="block";document.getElementById("bd").style.display="none";b.className="pl";}b.innerHTML='⏳ ካርቴላ መምረጫ:- <span id="tm">'+(38-pos)+'</span>s';}else if(pos<153){if(st!==1&&st!==2){st=1;document.getElementById("sel").disabled=true;document.getElementById("inp").disabled=true;document.getElementById("pickSec").style.display="none";document.getElementById("bd").style.display="block";b.className="pl p";b.textContent="🎱 ጨዋታ ተጀምሯል (Auto Bingo)...";}if(st===1){var step=Math.floor((pos-38)/2.5);if(step>45)step=45;if(step!==lastStep){lastStep=step;var seq=getCycleSeq(cycle);cl=seq.slice(0,step+1).join(",");var cur=parseInt(seq.slice(step,step+1).join(""),10);document.getElementById("bl").textContent=ltr(cur)+"-"+cur;say(cur);buildMasterBoard();var w=render();if(w){st=2;bal+=500;document.getElementById("bal").textContent=bal;b.className="pl w";b.textContent="🎉 ቢንጎ! ካርቴላ #"+w.id+" ("+w.t+") አሸንፈዋል! (+500 ብር)";sayWin();}}}}else{if(st!==2){st=2;b.className="pl";b.textContent="🏆 ዙሩ ተጠናቋል! አዲስ ዙር እየተጀመረ ነው...";}}}
+buildCartelaTable();buildMasterBoard();tick247();setInterval(tick247,500);
+</script>
+</body>
+</html>
