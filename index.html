@@ -2,12 +2,13 @@
 <html lang="am">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Habesha Bingo 24/7</title>
 <script src="https://telegram.org"></script>
 <style>
 *{box-sizing:border-box;font-family:sans-serif}
-body{margin:0;background:#eef2f5;color:#1e293b;display:flex;flex-direction:column;align-items:center;padding:12px}
+html,body{overscroll-behavior-y:contain;margin:0;background:#eef2f5;color:#1e293b}
+body{display:flex;flex-direction:column;align-items:center;padding:12px}
 .header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .title{font-size:22px;font-weight:bold}
 .live{background:#16a34a;color:#fff;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold}
@@ -59,7 +60,25 @@ input{width:65%;padding:10px;border:2px solid #f59e0b;border-radius:10px;font-si
   <div id="cards" class="cards"></div>
 </div>
 <script>
-var bal=1000,list=new Array(),snd=true,st="SEL",sec=38,iv=null,called=new Array();
+try{
+  if(window.Telegram&&window.Telegram.WebApp){
+    window.Telegram.WebApp.expand();
+    if(window.Telegram.WebApp.disableVerticalSwipes)window.Telegram.WebApp.disableVerticalSwipes();
+  }
+}catch(e){}
+
+var savedBal=localStorage.getItem("hb_bingo_bal");
+var bal=savedBal!==null?parseInt(savedBal,10):1000;
+if(isNaN(bal)||bal<100)bal=1000;
+document.getElementById("bal").textContent=bal;
+
+function saveBal(v){
+  bal=v;
+  document.getElementById("bal").textContent=bal;
+  try{localStorage.setItem("hb_bingo_bal",String(bal));}catch(e){}
+}
+
+var list=new Array(),snd=true,st="SEL",sec=38,iv=null,called=new Array();
 function ltr(n){return n<=15?"B":n<=30?"I":n<=45?"N":n<=60?"G":"O";}
 function say(n){
   if(!snd)return;
@@ -100,8 +119,8 @@ document.getElementById("sel").onclick=function(){
   for(var i=0;i<list.length;i++)if(list.at(i).id===n){err.textContent="ካርቴላ #"+n+" ቀድመው መርጠዋል።";return;}
   if(list.length>=8){err.textContent="ከ 8 ካርቴላ በላይ አይቻልም።";return;}
   if(bal<100){err.textContent="በቂ ሂሳብ የለዎትም።";return;}
-  list.push({id:n,g:mkGrid(n)});bal-=100;
-  document.getElementById("bal").textContent=bal;
+  list.push({id:n,g:mkGrid(n)});
+  saveBal(bal-100);
   document.getElementById("cnt").textContent=list.length;
   inp.value="";drawTags();drawBoards();
 };
@@ -160,19 +179,10 @@ function startPlay(){
     var rc=called.slice(-8).reverse();
     for(var i=0;i<rc.length;i++){var p=document.createElement("span");p.className="hp";p.textContent=ltr(rc.at(i))+"-"+rc.at(i);hs.appendChild(p);}
     var w=drawBoards();
-    if(w){bal+=500;document.getElementById("bal").textContent=bal;endPlay(w);}
+    if(w){saveBal(bal+500);endPlay(w);}
   },2500);
 }
 function endPlay(w){
   clearInterval(iv);var b=document.getElementById("badge");
   if(w){b.className="pill win";b.textContent="🎉 ቢንጎ! ካርቴላ #"+w.id+" ("+w.t+") አሸንፈዋል! (+500 ብር)";spk("Bingo! Winner!");}
-  else{b.textContent="🏆 ዙሩ ተጠናቋል! አዲስ ዙር እየተጀመረ ነው...";}
-  setTimeout(function(){
-    st="SEL";sec=38;list=new Array();called=new Array();drawTags();drawBoards();
-    document.getElementById("cnt").textContent="0";
-    document.getElementById("sel").disabled=false;
-    document.getElementById("inp").disabled=false;
-    document.getElementById("brd").style.display="none";
-    document.getElementById("ball").textContent="--";
-    document.getElementById("hist").innerHTML="";
   
