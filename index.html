@@ -298,16 +298,16 @@
       }
     } catch (e) {}
 
-    let balance = 1000;
-    let selectedCartelas = [];
-    const MAX_CARTELAS = 8;
-    const CARD_PRICE = 100;
+    var balance = 1000;
+    var selectedCartelas = new Array();
+    var MAX_CARTELAS = 8;
+    var CARD_PRICE = 100;
 
-    let isSoundOn = true;
-    let gameState = "SELECTING";
-    let timeLeft = 38;
-    let drawInterval = null;
-    let calledNumbers = [];
+    var isSoundOn = true;
+    var gameState = "SELECTING";
+    var timeLeft = 38;
+    var drawInterval = null;
+    var calledNumbers = new Array();
 
     function getBingoLetter(num) {
       if (num >= 1 && num <= 15) return "B";
@@ -319,9 +319,9 @@
 
     function playNumberSound(num) {
       if (!isSoundOn) return;
-      const letter = getBingoLetter(num);
+      var letter = getBingoLetter(num);
       try {
-        const audio = new Audio("sounds/" + num + ".mp3");
+        var audio = new Audio("sounds/" + num + ".mp3");
         audio.play().catch(function() {
           speakNumber(letter, num);
         });
@@ -334,7 +334,7 @@
       try {
         if ("speechSynthesis" in window) {
           window.speechSynthesis.cancel();
-          const msg = new SpeechSynthesisUtterance(letter + " ... " + num);
+          var msg = new SpeechSynthesisUtterance(letter + " " + num);
           msg.lang = "en-US";
           msg.rate = 0.95;
           window.speechSynthesis.speak(msg);
@@ -344,48 +344,43 @@
 
     function toggleSound() {
       isSoundOn = !isSoundOn;
-      const btn = document.getElementById("soundToggleBtn");
+      var btn = document.getElementById("soundToggleBtn");
       if (isSoundOn) {
-        btn.innerText = "🔊 ድምፅ ክፍት";
+        btn.innerText = "\uD83D\uDD0A \u12F5\u121D\u133D \u12AD\u134D\u1275";
         btn.classList.remove("muted");
       } else {
-        btn.innerText = "🔇 ድምፅ ዝጉ";
+        btn.innerText = "\uD83D\uDD07 \u12F5\u121D\u133D \u12DD\u1309";
         btn.classList.add("muted");
         if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       }
     }
 
     function generateCartelaGrid(cartelaId) {
-      let seed = cartelaId * 9301 + 49297;
+      var seed = cartelaId * 9301 + 49297;
       function seededRandom() {
         seed = (seed * 9301 + 49297) % 233280;
         return seed / 233280;
       }
 
-      const starts = "1,16,31,46,61".split(",").map(Number);
-      const ends = "15,30,45,60,75".split(",").map(Number);
+      var starts = new Array(1, 16, 31, 46, 61);
+      var ends = new Array(15, 30, 45, 60, 75);
 
-      let cols = [];
-      for (let c = 0; c < 5; c++) {
-        let pool = [];
-        for (let n = starts[c]; n <= ends[c]; n++) {
+      var cols = new Array();
+      for (var c = 0; c < 5; c++) {
+        var pool = new Array();
+        for (var n = starts.at(c); n <= ends.at(c); n++) {
           pool.push(n);
         }
-        for (let i = pool.length - 1; i > 0; i--) {
-          const j = Math.floor(seededRandom() * (i + 1));
-          const temp = pool[i];
-          pool[i] = pool[j];
-          pool[j] = temp;
+        for (var i = pool.length - 1; i > 0; i--) {
+          var j = Math.floor(seededRandom() * (i + 1));
+          var temp = pool.at(i);
+          pool.splice(i, 1, pool.at(j));
+          pool.splice(j, 1, temp);
         }
         cols.push(pool.slice(0, 5));
       }
 
-      let grid = [];
-      for (let r = 0; r < 5; r++) {
-        let row = [];
-        for (let c = 0; c < 5; c++) {
-          if (r === 2 && c === 2) {
-            row.push(0);
-          } else {
-            row.push(cols[c][r]);
+      var grid = new Array();
+      for (var r = 0; r < 5; r++) {
+        var row = new Array();
     
