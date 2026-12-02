@@ -1,275 +1,241 @@
 <!DOCTYPE html>
 <html lang="am">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Habesha Bingo 24/7</title>
-<script src="https://telegram.org"></script>
-<style>
-*{box-sizing:border-box;font-family:sans-serif}
-body{margin:0;background:#eef2f5;color:#1e293b;display:flex;flex-direction:column;align-items:center;padding:12px}
-.header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-.title{font-size:22px;font-weight:bold}
-.live{background:#16a34a;color:#fff;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold}
-.top{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:420px;margin-bottom:10px}
-.snd{background:#16a34a;color:#fff;border:none;padding:8px 14px;border-radius:8px;font-weight:bold;cursor:pointer}
-.snd.off{background:#dc2626}
-.bar{background:#1e293b;color:#fff;width:100%;max-width:420px;padding:10px 14px;border-radius:10px;display:flex;justify-content:space-between;font-weight:bold;font-size:14px;margin-bottom:10px}
-.rules{background:#fef3c7;border:1px solid #f59e0b;color:#92400e;width:100%;max-width:420px;padding:8px;border-radius:8px;text-align:center;font-size:12px;font-weight:bold;margin-bottom:12px}
-.box{background:#fff;width:100%;max-width:420px;padding:16px;border-radius:15px;box-shadow:0 4px 12px rgba(0,0,0,0.08);text-align:center}
-.pill{background:#ef4444;color:#fff;padding:9px 18px;border-radius:25px;font-weight:bold;font-size:15px;display:inline-block;margin-bottom:14px}
-.pill.play{background:#2563eb}
-.pill.win{background:#16a34a}
-.row{display:flex;gap:8px;justify-content:center;margin-bottom:10px}
-input{width:65%;padding:10px;border:2px solid #f59e0b;border-radius:10px;font-size:16px;text-align:center;outline:none}
-.btn{background:#7e22ce;color:#fff;border:none;padding:10px 18px;border-radius:10px;font-size:16px;font-weight:bold;cursor:pointer}
-.btn:disabled{background:#94a3b8}
-.cnt{color:#2563eb;font-weight:bold;margin-top:6px;font-size:14px}
-.tags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
-.tag{background:#f3e8ff;color:#6b21a8;border:1px solid #c084fc;padding:4px 9px;border-radius:8px;font-weight:bold;font-size:13px}
-.board{margin-top:15px;padding-top:12px;border-top:1px solid #e2e8f0;display:none}
-.ball{width:80px;height:80px;background:#f59e0b;color:#fff;font-size:24px;font-weight:bold;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:8px auto}
-.hist{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:8px}
-.hp{background:#e2e8f0;color:#334155;padding:3px 8px;border-radius:12px;font-size:12px;font-weight:bold}
-.cards{display:flex;flex-direction:column;gap:14px;margin-top:15px}
-.card{background:#f8fafc;border:2px solid #cbd5e1;border-radius:12px;padding:10px}
-.card.w{border-color:#16a34a;background:#f0fdf4}
-.ch{font-weight:bold;color:#475569;margin-bottom:6px;font-size:14px;display:flex;justify-content:space-between}
-.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
-.gh{color:#fff;font-weight:bold;padding:6px 0;border-radius:6px;font-size:15px}
-.c0{background:#2563eb}.c1{background:#dc2626}.c2{background:#16a34a}.c3{background:#d97706}.c4{background:#7e22ce}
-.cell{background:#fff;border:1px solid #cbd5e1;padding:9px 0;border-radius:6px;font-weight:bold;font-size:15px}
-.cell.m{background:#16a34a;color:#fff;border-color:#15803d}
-.cell.f{background:#f59e0b;color:#fff;font-size:12px}
-.err{color:#dc2626;font-size:13px;margin-top:6px;min-height:18px}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Habesha Bingo 24/7</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    * { box-sizing: border-box; font-family: sans-serif; }
+    body { margin: 0; background: #eef2f5; color: #1e293b; display: flex; flex-direction: column; align-items: center; padding: 12px; }
+    .header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .title { font-size: 22px; font-weight: bold; }
+    .live { background: #16a34a; color: #fff; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+    .top { display: flex; justify-content: space-between; align-items: center; width: 100%; max-width: 420px; margin-bottom: 10px; }
+    .snd { background: #16a34a; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+    .snd.off { background: #dc2626; }
+    .bar { background: #1e293b; color: #fff; width: 100%; max-width: 420px; padding: 10px 14px; border-radius: 10px; display: flex; justify-content: space-between; font-weight: bold; font-size: 14px; margin-bottom: 10px; }
+    .rules { background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; width: 100%; max-width: 420px; padding: 8px; border-radius: 8px; text-align: center; font-size: 12px; font-weight: bold; margin-bottom: 12px; }
+    .box { background: #fff; width: 100%; max-width: 420px; padding: 16px; border-radius: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); text-align: center; }
+    .pill { background: #ef4444; color: #fff; padding: 9px 18px; border-radius: 25px; font-weight: bold; font-size: 15px; display: inline-block; margin-bottom: 14px; }
+    .pill.play { background: #2563eb; }
+    .pill.win { background: #16a34a; }
+    .row { display: flex; gap: 8px; justify-content: center; margin-bottom: 10px; }
+    input { width: 65%; padding: 10px; border: 2px solid #f59e0b; border-radius: 10px; font-size: 16px; text-align: center; outline: none; }
+    .btn { background: #7e22ce; color: #fff; border: none; padding: 10px 18px; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; }
+    .btn:disabled { background: #94a3b8; }
+    .cnt { color: #2563eb; font-weight: bold; margin-top: 6px; font-size: 14px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 8px; }
+    .tag { background: #f3e8ff; color: #6b21a8; border: 1px solid #c084fc; padding: 4px 9px; border-radius: 8px; font-weight: bold; font-size: 13px; }
+    .board { margin-top: 15px; padding-top: 12px; border-top: 1px solid #e2e8f0; display: none; }
+    .ball { width: 80px; height: 80px; background: #f59e0b; color: #fff; font-size: 24px; font-weight: bold; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 8px auto; }
+    .hist { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; margin-top: 8px; }
+    .hp { background: #e2e8f0; color: #334155; padding: 3px 8px; border-radius: 12px; font-size: 12px; font-weight: bold; }
+    .cards { display: flex; flex-direction: column; gap: 14px; margin-top: 15px; }
+    .card { background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 12px; padding: 10px; }
+    .card.w { border-color: #16a34a; background: #f0fdf4; }
+    .ch { font-weight: bold; color: #475569; margin-bottom: 6px; font-size: 14px; display: flex; justify-content: space-between; }
+    .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+    .gh { color: #fff; font-weight: bold; padding: 6px 0; border-radius: 6px; font-size: 15px; }
+    .c0 { background: #2563eb; } .c1 { background: #dc2626; } .c2 { background: #16a34a; } .c3 { background: #d97706; } .c4 { background: #7e22ce; }
+    .cell { background: #fff; border: 1px solid #cbd5e1; padding: 9px 0; border-radius: 6px; font-weight: bold; font-size: 15px; }
+    .cell.m { background: #16a34a; color: #fff; border-color: #15803d; }
+    .cell.f { background: #f59e0b; color: #fff; font-size: 12px; }
+    .err { color: #dc2626; font-size: 13px; margin-top: 6px; min-height: 18px; }
+  </style>
 </head>
 <body>
-<div class="header"><div class="title">🎱 ሀበሻ ቢንጎ</div><div class="live">● 24/7 LIVE</div></div>
-<div class="top"><div>ቀሪ ሂሳብ: <strong id="bal">1000</strong> ብር</div><button id="sbtn" class="snd">🔊 ድምፅ ክፍት</button></div>
-<div class="bar"><span>👤 ተጫዋቾች: 808</span><span>💰 100 ብር</span><span>AUTO BINGO</span></div>
-<div class="rules">🎯 የማሸነፊያ ህጎች: አግድም | ቁልቁል | ሰያፍ | Outer Corner | Inner Corner</div>
-<div class="box">
-  <div id="badge" class="pill">⏳ ካርቴላ መምረጫ:- <span id="tm">38</span>s</div>
-  <div class="row"><input type="number" id="inp" placeholder="ቁጥር (1-808)"><button id="sel" class="btn">ምረጥ</button></div>
-  <div id="err" class="err"></div>
-  <div class="cnt">የተመረጡ:- <span id="cnt">0</span> / 8</div>
-  <div id="tags" class="tags"></div>
-  <div id="brd" class="board"><div style="font-size:14px;font-weight:bold">የወጣ ቁጥር (Auto Bingo)</div><div id="ball" class="ball">--</div><div id="hist" class="hist"></div></div>
-  <div id="cards" class="cards"></div>
-</div>
-<script>
-var bal = 1000;
-var list = Array();
-var snd = true;
-var st = "SEL";
-var sec = 38;
-var iv = null;
-var called = Array();
+  <div class="header">
+    <div class="title">🎱 ሀበሻ ቢንጎ</div>
+    <div class="live">● 24/7 LIVE</div>
+  </div>
+  <div class="top">
+    <div>ቀሪ ሂሳብ: <strong id="bal">1000</strong> ብር</div>
+    <button id="sbtn" class="snd" onclick="togS()">🔊 ድምፅ ክፍት</button>
+  </div>
+  <div class="bar">
+    <span>👤 ተጫዋቾች: 808</span>
+    <span>💰 100 ብር</span>
+    <span>AUTO BINGO</span>
+  </div>
+  <div class="rules">🎯 የማሸነፊያ ህጎች: አግድም | ቁልቁል | ሰያፍ | Outer Corner | Inner Corner</div>
+  <div class="box">
+    <div id="bg" class="pill">⏳ ካርቴላ መምረጫ:- <span id="tm">38</span>s</div>
+    <div class="row">
+      <input type="number" id="inp" placeholder="ቁጥር (1-808)" />
+      <button id="sel" class="btn" onclick="addC()">ምረጥ</button>
+    </div>
+    <div id="er" class="err"></div>
+    <div class="cnt">የተመረጡ:- <span id="cnt">0</span> / 8</div>
+    <div id="tg" class="tg"></div>
+    <div id="bd" class="bd">
+      <div style="font-size: 14px; font-weight: bold;">የወጣ ቁጥር (Auto Bingo)</div>
+      <div id="bl" class="bl">--</div>
+      <div id="hs" class="hs"></div>
+    </div>
+    <div id="cs" class="cs"></div>
+  </div>
 
-function getItem(arr, idx) {
-  return arr.slice(idx, idx + 1).pop();
-}
+  <script>
+    var bal = 1000;
+    var ls = "";
+    var snd = 1;
+    var st = 0;
+    var sec = 38;
+    var iv = null;
+    var cl = "";
 
-function ltr(n) {
-  if (n <= 15) return "B";
-  if (n <= 30) return "I";
-  if (n <= 45) return "N";
-  if (n <= 60) return "G";
-  return "O";
-}
-
-function say(n) {
-  if (!snd) return;
-  var l = ltr(n);
-  try {
-    var a = new Audio("sounds/" + n + ".mp3");
-    a.play().catch(function() { spk(l + " " + n); });
-  } catch (e) {
-    spk(l + " " + n);
-  }
-}
-
-function spk(t) {
-  try {
-    if ("speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(t);
-      u.lang = "en-US";
-      window.speechSynthesis.speak(u);
+    function ltr(n) {
+      if (n <= 15) return "B";
+      if (n <= 30) return "I";
+      if (n <= 45) return "N";
+      if (n <= 60) return "G";
+      return "O";
     }
-  } catch (e) {}
-}
 
-document.getElementById("sbtn").onclick = function() {
-  snd = !snd;
-  this.textContent = snd ? "🔊 ድምፅ ክፍት" : "🔇 ድምፅ ዝጉ";
-  this.className = snd ? "snd" : "snd off";
-};
-
-function mkGrid(id) {
-  var s = id * 9301 + 49297;
-  function rnd() {
-    s = (s * 9301 + 49297) % 233280;
-    return s / 233280;
-  }
-  var cols = Array();
-  for (var c = 0; c < 5; c++) {
-    var p = Array();
-    var a = c * 15 + 1;
-    for (var n = a; n < a + 15; n++) {
-      p.push(n);
-    }
-    for (var i = p.length - 1; i > 0; i--) {
-      var j = Math.floor(rnd() * (i + 1));
-      var vi = getItem(p, i);
-      var vj = getItem(p, j);
-      p.splice(i, 1, vj);
-      p.splice(j, 1, vi);
-    }
-    cols.push(p.slice(0, 5));
-  }
-  var g = Array();
-  for (var r = 0; r < 5; r++) {
-    var row = Array();
-    for (var c2 = 0; c2 < 5; c2++) {
-      if (r === 2 && c2 === 2) {
-        row.push(0);
-      } else {
-        row.push(getItem(getItem(cols, c2), r));
+    function say(n) {
+      if (!snd) return;
+      var t = ltr(n) + " " + n;
+      try {
+        var a = new Audio("sounds/" + n + ".mp3");
+        a.play().catch(function() { spk(t); });
+      } catch (e) {
+        spk(t);
       }
     }
-    g.push(row);
-  }
-  return g;
-}
 
-document.getElementById("sel").onclick = function() {
-  var inp = document.getElementById("inp");
-  var err = document.getElementById("err");
-  var n = parseInt(inp.value, 10);
-  err.textContent = "";
-
-  if (st !== "SEL") {
-    err.textContent = "ጨዋታ ተጀምሯል! ቀጣዩን ዙር ይጠብቁ።";
-    return;
-  }
-  if (isNaN(n) || n < 1 || n > 808) {
-    err.textContent = "ከ 1 እስከ 808 ያለ ቁጥር ያስገቡ።";
-    return;
-  }
-  for (var i = 0; i < list.length; i++) {
-    if (getItem(list, i).id === n) {
-      err.textContent = "ካርቴላ #" + n + " ቀድመው መርጠዋል።";
-      return;
-    }
-  }
-  if (list.length >= 8) {
-    err.textContent = "ከ 8 ካርቴላ በላይ አይቻልም።";
-    return;
-  }
-  if (bal < 100) {
-    err.textContent = "በቂ ሂሳብ የለዎትም።";
-    return;
-  }
-
-  list.push({ id: n, g: mkGrid(n) });
-  bal -= 100;
-  document.getElementById("bal").textContent = bal;
-  document.getElementById("cnt").textContent = list.length;
-  inp.value = "";
-  drawTags();
-  drawBoards();
-};
-
-function drawTags() {
-  var t = document.getElementById("tags");
-  t.innerHTML = "";
-  for (var i = 0; i < list.length; i++) {
-    var d = document.createElement("div");
-    d.className = "tag";
-    d.textContent = "ካርቴላ #" + getItem(list, i).id;
-    t.appendChild(d);
-  }
-}
-
-function winType(g) {
-  function h(r, c) {
-    var v = getItem(getItem(g, r), c);
-    return v === 0 || called.indexOf(v) !== -1;
-  }
-  for (var i = 0; i < 5; i++) {
-    if (h(i, 0) && h(i, 1) && h(i, 2) && h(i, 3) && h(i, 4)) return "አግድም";
-    if (h(0, i) && h(1, i) && h(2, i) && h(3, i) && h(4, i)) return "ቁልቁል";
-  }
-  if (h(0, 0) && h(1, 1) && h(2, 2) && h(3, 3) && h(4, 4)) return "ሰያፍ";
-  if (h(0, 4) && h(1, 3) && h(2, 2) && h(3, 1) && h(4, 0)) return "ሰያፍ";
-  if (h(0, 0) && h(0, 4) && h(4, 0) && h(4, 4)) return "Outer Corner";
-  if (h(1, 1) && h(1, 3) && h(3, 1) && h(3, 3)) return "Inner Corner";
-  return null;
-}
-
-function drawBoards() {
-  var box = document.getElementById("cards");
-  box.innerHTML = "";
-  var w = null;
-  for (var i = 0; i < list.length; i++) {
-    var c = getItem(list, i);
-    var wt = winType(c.g);
-    if (wt && !w) w = { id: c.id, t: wt };
-
-    var cd = document.createElement("div");
-    cd.className = wt ? "card w" : "card";
-    cd.innerHTML = '<div class="ch"><span>📋 ካርቴላ #' + c.id + '</span><span>' + (wt ? '🏆 ቢንጎ! (' + wt + ')' : '') + '</span></div>';
-
-    var gd = document.createElement("div");
-    gd.className = "grid";
-    var L = "BINGO".split("");
-    for (var k = 0; k < 5; k++) {
-      var hd = document.createElement("div");
-      hd.className = "gh c" + k;
-      hd.textContent = getItem(L, k);
-      gd.appendChild(hd);
-    }
-
-    for (var r = 0; r < 5; r++) {
-      for (var col = 0; col < 5; col++) {
-        var v = getItem(getItem(c.g, r), col);
-        var cl = document.createElement("div");
-        if (v === 0) {
-          cl.className = "cell f";
-          cl.textContent = "FREE";
-        } else {
-          cl.className = called.indexOf(v) !== -1 ? "cell m" : "cell";
-          cl.textContent = v;
+    function spk(t) {
+      try {
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+          var u = new SpeechSynthesisUtterance(t);
+          u.lang = "en-US";
+          window.speechSynthesis.speak(u);
         }
-        gd.appendChild(cl);
-      }
+      } catch (e) {}
     }
-    cd.appendChild(gd);
-    box.appendChild(cd);
-  }
-  return w;
-}
 
-setInterval(function() {
-  if (st === "SEL") {
-    sec--;
-    document.getElementById("tm").textContent = sec;
-    if (sec <= 0) startPlay();
-  }
-}, 1000);
+    function togS() {
+      snd = snd ? 0 : 1;
+      var b = document.getElementById("sbtn");
+      b.textContent = snd ? "🔊 ድምፅ ክፍት" : "🔇 ድምፅ ዝጉ";
+      b.className = snd ? "snd" : "snd off";
+    }
 
-function startPlay() {
-  st = "PLAY";
-  called = Array();
-  document.getElementById("sel").disabled = true;
-  document.getElementById("inp").disabled = true;
-  document.getElementById("brd").style.display = "block";
+    function getGrid(id) {
+      var s = id * 9301 + 49297;
+      function rn() {
+        s = (s * 9301 + 49297) % 233280;
+        return s / 233280;
+      }
+      var out = "";
+      for (var c = 0; c < 5; c++) {
+        var a = c * 15 + 1;
+        var p = "";
+        for (var n = a; n < a + 15; n++) {
+          p += (p ? "," : "") + n;
+        }
+        var arr = p.split(",");
+        for (var i = arr.length - 1; i > 0; i--) {
+          var j = Math.floor(rn() * (i + 1));
+          var x = arr.splice(j, 1).join("");
+          arr.push(x);
+        }
+        out += (out ? ";" : "") + arr.slice(0, 5).join(",");
+      }
+      return out;
+    }
 
-  var b = document.getElementById("badge");
-  b.className = "pill play";
-  b.textContent = "🎱 ጨዋታ ተጀምሯል (Auto Bingo)...";
+    function cellVal(gStr, r, c) {
+      if (r === 2 && c === 2) return 0;
+      var cols = gStr.split(";");
+      var col = cols.slice(c, c + 1).join("").split(",");
+      return parseInt(col.slice(r, r + 1).join(""), 10);
+    }
 
-  iv = setInterval(function() {
-  
+    function hasNum(n) {
+      return ("," + cl + ",").indexOf("," + n + ",") !== -1;
+    }
+
+    function addC() {
+      var inp = document.getElementById("inp");
+      var er = document.getElementById("er");
+      var n = parseInt(inp.value, 10);
+      er.textContent = "";
+
+      if (st !== 0) {
+        er.textContent = "ጨዋታ ተጀምሯል!";
+        return;
+      }
+      if (isNaN(n) || n < 1 || n > 808) {
+        er.textContent = "ከ 1 እስከ 808 ያስገቡ";
+        return;
+      }
+      if (("," + ls + ",").indexOf("," + n + ",") !== -1) {
+        er.textContent = "ካርቴላ #" + n + " ተመርጧል";
+        return;
+      }
+      var arr = ls ? ls.split(",") : Array();
+      if (arr.length >= 8) {
+        er.textContent = "ከ 8 በላይ አይቻልም";
+        return;
+      }
+      if (bal < 100) {
+        er.textContent = "በቂ ሂሳብ የለዎትም";
+        return;
+      }
+
+      ls += (ls ? "," : "") + n;
+      bal -= 100;
+      document.getElementById("bal").textContent = bal;
+      document.getElementById("cnt").textContent = ls.split(",").length;
+      inp.value = "";
+      render();
+    }
+
+    function chkW(g) {
+      function h(r, c) {
+        var v = cellVal(g, r, c);
+        return v === 0 || hasNum(v);
+      }
+      for (var i = 0; i < 5; i++) {
+        if (h(i, 0) && h(i, 1) && h(i, 2) && h(i, 3) && h(i, 4)) return "አግድም";
+        if (h(0, i) && h(1, i) && h(2, i) && h(3, i) && h(4, i)) return "ቁልቁል";
+      }
+      if (h(0, 0) && h(1, 1) && h(2, 2) && h(3, 3) && h(4, 4)) return "ሰያፍ";
+      if (h(0, 4) && h(1, 3) && h(2, 2) && h(3, 1) && h(4, 0)) return "ሰያፍ";
+      if (h(0, 0) && h(0, 4) && h(4, 0) && h(4, 4)) return "Outer Corner";
+      if (h(1, 1) && h(1, 3) && h(3, 1) && h(3, 3)) return "Inner Corner";
+      return "";
+    }
+
+    function render() {
+      var tg = document.getElementById("tg");
+      var cs = document.getElementById("cs");
+      tg.innerHTML = "";
+      cs.innerHTML = "";
+      if (!ls) return null;
+
+      var ids = ls.split(",");
+      var win = null;
+      var L = "BINGO".split("");
+
+      for (var i = 0; i < ids.length; i++) {
+        var id = parseInt(ids.slice(i, i + 1).join(""), 10);
+        var d = document.createElement("div");
+        d.className = "ti";
+        d.textContent = "ካርቴላ #" + id;
+        tg.appendChild(d);
+
+        var g = getGrid(id);
+        var wt = chkW(g);
+        if (wt && !win) win = { id: id, t: wt };
+
+        var cd = document.createElement("div");
+        cd.className = wt ? "cd w" : "cd";
+        cd.innerHTML = '<div class="ch"><span>📋 ካርቴላ #' + id + '</span><span>' + (wt ? '🏆 ቢንጎ! (' + wt + ')' : '') + '</span></div>';
+
+        var gd = document.createElement("div");
+        gd.className = "gd";
+        for (var k = 0; k < 5; k++) {
+    
