@@ -65,7 +65,7 @@
 
   <div class="top-controls">
     <div>ቀሪ ሂሳብ: <strong id="balanceText">1000</strong> ብር</div>
-    <button id="soundToggleBtn" class="sound-btn">🔊 ድምፅ ክፍት</button>
+    <button id="soundToggleBtn" class="sound-btn" onclick="toggleSound()">🔊 ድምፅ ክፍት</button>
   </div>
 
   <div class="info-bar">
@@ -83,7 +83,7 @@
 
     <div class="input-row">
       <input type="number" id="cartelaInput" placeholder="ቁጥር (1-808)" min="1" max="808" />
-      <button id="selectBtn" class="select-btn">ምረጥ</button>
+      <button id="selectBtn" class="select-btn" onclick="selectCartela()">ምረጥ</button>
     </div>
 
     <div id="errorMsg" class="msg"></div>
@@ -101,121 +101,136 @@
   </div>
 
   <script>
-    window.addEventListener("DOMContentLoaded", function() {
+    try {
+      if (window.Telegram && window.Telegram.WebApp) {
+        window.Telegram.WebApp.expand();
+      }
+    } catch (e) {}
+
+    var balance = 1000;
+    var selectedCartelas = [];
+    var MAX_CARTELAS = 8;
+    var CARD_PRICE = 100;
+    var isSoundOn = true;
+    var gameState = "SELECTING";
+    var timeLeft = 38;
+    var drawInterval = null;
+    var calledNumbers = [];
+
+    function getBingoLetter(num) {
+      if (num <= 15) return "B";
+      if (num <= 30) return "I";
+      if (num <= 45) return "N";
+      if (num <= 60) return "G";
+      return "O";
+    }
+
+    function playNumberSound(num) {
+      if (!isSoundOn) return;
+      var letter = getBingoLetter(num);
       try {
-        if (window.Telegram && window.Telegram.WebApp) {
-          window.Telegram.WebApp.expand();
+        var audio = new Audio("sounds/" + num + ".mp3");
+        audio.play().catch(function() {
+          speakNumber(letter, num);
+        });
+      } catch (error) {
+        speakNumber(letter, num);
+      }
+    }
+
+    function speakNumber(letter, num) {
+      try {
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+          var msg = new SpeechSynthesisUtterance(letter + " " + num);
+          msg.lang = "en-US";
+          msg.rate = 0.95;
+          window.speechSynthesis.speak(msg);
         }
       } catch (e) {}
+    }
 
-      var balance = 1000;
-      var selectedCartelas = [];
-      var MAX_CARTELAS = 8;
-      var CARD_PRICE = 100;
-      var isSoundOn = true;
-      var gameState = "SELECTING";
-      var timeLeft = 38;
-      var drawInterval = null;
-      var calledNumbers = [];
-
+    function toggleSound() {
+      isSoundOn = !isSoundOn;
       var soundBtn = document.getElementById("soundToggleBtn");
-      var selectBtn = document.getElementById("selectBtn");
+      if (isSoundOn) {
+        soundBtn.textContent = "🔊 ድምፅ ክፍት";
+        soundBtn.classList.remove("muted");
+      } else {
+        soundBtn.textContent = "🔇 ድምፅ ዝጉ";
+        soundBtn.classList.add("muted");
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      }
+    }
+
+    function generateCartelaGrid(cartelaId) {
+      var seed = cartelaId * 9301 + 49297;
+      function seededRandom() {
+        seed = (seed * 9301 + 49297) % 233280;
+        return seed / 233280;
+      }
+      var cols = [];
+      for (var c = 0; c < 5; c++) {
+        var minVal = c * 15 + 1;
+        var maxVal = minVal + 14;
+        var pool = [];
+        for (var n = minVal; n <= maxVal; n++) {
+          pool.push(n);
+        }
+        for (var i = pool.length - 1; i > 0; i--) {
+          var j = Math.floor(seededRandom() * (i + 1));
+          var temp = pool[i];
+          pool[i] = pool[j];
+          pool[j] = temp;
+        }
+        cols.push(pool.slice(0, 5));
+      }
+      var grid = [];
+      for (var r = 0; r < 5; r++) {
+        var row = [];
+        for (var col = 0; col < 5; col++) {
+          if (r === 2 && col === 2) {
+            row.push(0);
+          } else {
+            row.push(cols[col][r]);
+          }
+        }
+        grid.push(row);
+      }
+      return grid;
+    }
+
+    function selectCartela() {
       var cartelaInput = document.getElementById("cartelaInput");
       var errorMsg = document.getElementById("errorMsg");
-      var balanceText = document.getElementById("balanceText");
-      var selectedCount = document.getElementById("selectedCount");
-      var selectedList = document.getElementById("selectedList");
-      var statusBadge = document.getElementById("statusBadge");
-      var gameBoard = document.getElementById("gameBoard");
-      var currentBall = document.getElementById("currentBall");
-      var calledHistory = document.getElementById("calledHistory");
-      var boardsContainer = document.getElementById("boardsContainer");
+      var num = parseInt(cartelaInput.value, 10);
+      errorMsg.textContent = "";
 
-      function getBingoLetter(num) {
-        if (num <= 15) return "B";
-        if (num <= 30) return "I";
-        if (num <= 45) return "N";
-        if (num <= 60) return "G";
-        return "O";
+      if (gameState !== "SELECTING") {
+        errorMsg.textContent = "ጨዋታ ተጀምሯል! ቀጣዩን ዙር ይጠብቁ።";
+        return;
       }
-
-      function playNumberSound(num) {
-        if (!isSoundOn) return;
-        var letter = getBingoLetter(num);
-        try {
-          var audio = new Audio("sounds/" + num + ".mp3");
-          audio.play().catch(function() {
-            speakNumber(letter, num);
-          });
-        } catch (error) {
-          speakNumber(letter, num);
+      if (isNaN(num) || num < 1 || num > 808) {
+        errorMsg.textContent = "እባክዎ ከ 1 እስከ 808 ያለ ቁጥር ያስገቡ።";
+        return;
+      }
+      for (var k = 0; k < selectedCartelas.length; k++) {
+        if (selectedCartelas[k].id === num) {
+          errorMsg.textContent = "ካርቴላ ቁጥር " + num + " ቀድመው መርጠዋል።";
+          return;
         }
       }
-
-      function speakNumber(letter, num) {
-        try {
-          if ("speechSynthesis" in window) {
-            window.speechSynthesis.cancel();
-            var msg = new SpeechSynthesisUtterance(letter + " " + num);
-            msg.lang = "en-US";
-            msg.rate = 0.95;
-            window.speechSynthesis.speak(msg);
-          }
-        } catch (e) {}
+      if (selectedCartelas.length >= MAX_CARTELAS) {
+        errorMsg.textContent = "ከ 8 ካርቴላ በላይ መምረጥ አይቻልም።";
+        return;
+      }
+      if (balance < CARD_PRICE) {
+        errorMsg.textContent = "በቂ ሂሳብ የለዎትም (100 ብር ያስፈልጋል)።";
+        return;
       }
 
-      soundBtn.addEventListener("click", function() {
-        isSoundOn = !isSoundOn;
-        if (isSoundOn) {
-          soundBtn.textContent = "🔊 ድምፅ ክፍት";
-          soundBtn.classList.remove("muted");
-        } else {
-          soundBtn.textContent = "🔇 ድምፅ ዝጉ";
-          soundBtn.classList.add("muted");
-          if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-        }
-      });
+      var grid = generateCartelaGrid(num);
+      selectedCartelas.push({ id: num, grid: grid });
+      balance -= CARD_PRICE;
 
-      function generateCartelaGrid(cartelaId) {
-        var seed = cartelaId * 9301 + 49297;
-        function seededRandom() {
-          seed = (seed * 9301 + 49297) % 233280;
-          return seed / 233280;
-        }
-        var cols = [];
-        for (var c = 0; c < 5; c++) {
-          var minVal = c * 15 + 1;
-          var maxVal = minVal + 14;
-          var pool = [];
-          for (var n = minVal; n <= maxVal; n++) {
-            pool.push(n);
-          }
-          for (var i = pool.length - 1; i > 0; i--) {
-            var j = Math.floor(seededRandom() * (i + 1));
-            var temp = pool[i];
-            pool[i] = pool[j];
-            pool[j] = temp;
-          }
-          cols.push(pool.slice(0, 5));
-        }
-        var grid = [];
-        for (var r = 0; r < 5; r++) {
-          var row = [];
-          for (var col = 0; col < 5; col++) {
-            if (r === 2 && col === 2) {
-              row.push(0);
-            } else {
-              row.push(cols[col][r]);
-            }
-          }
-          grid.push(row);
-        }
-        return grid;
-      }
-
-      selectBtn.addEventListener("click", function() {
-        var num = parseInt(cartelaInput.value, 10);
-        errorMsg.textContent = "";
-
-        if (gameState !== "SELECTING") {
     
