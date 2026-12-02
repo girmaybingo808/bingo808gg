@@ -14,15 +14,15 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 15px;
+      padding: 12px;
     }
     .header {
       display: flex;
       align-items: center;
       gap: 10px;
-      margin-bottom: 15px;
+      margin-bottom: 12px;
     }
-    .title { font-size: 24px; font-weight: bold; }
+    .title { font-size: 22px; font-weight: bold; }
     .live-badge {
       background: #16a34a;
       color: white;
@@ -36,8 +36,8 @@
       justify-content: space-between;
       align-items: center;
       width: 100%;
-      max-width: 400px;
-      margin-bottom: 12px;
+      max-width: 420px;
+      margin-bottom: 10px;
     }
     .sound-btn {
       background: #16a34a;
@@ -53,19 +53,20 @@
       background: #1e293b;
       color: white;
       width: 100%;
-      max-width: 400px;
-      padding: 12px 15px;
+      max-width: 420px;
+      padding: 10px 14px;
       border-radius: 10px;
       display: flex;
       justify-content: space-between;
       font-weight: bold;
-      margin-bottom: 15px;
+      font-size: 14px;
+      margin-bottom: 12px;
     }
     .card-box {
       background: white;
       width: 100%;
-      max-width: 400px;
-      padding: 20px;
+      max-width: 420px;
+      padding: 16px;
       border-radius: 15px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.08);
       text-align: center;
@@ -73,22 +74,24 @@
     .timer-pill {
       background: #ef4444;
       color: white;
-      padding: 10px 20px;
+      padding: 9px 18px;
       border-radius: 25px;
       font-weight: bold;
+      font-size: 15px;
       display: inline-block;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
     }
     .timer-pill.playing { background: #2563eb; }
+    .timer-pill.winner { background: #16a34a; }
     .input-row {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       justify-content: center;
-      margin-bottom: 15px;
+      margin-bottom: 10px;
     }
     input[type="number"] {
       width: 65%;
-      padding: 12px;
+      padding: 10px;
       border: 2px solid #f59e0b;
       border-radius: 10px;
       font-size: 16px;
@@ -99,7 +102,7 @@
       background: #7e22ce;
       color: white;
       border: none;
-      padding: 12px 20px;
+      padding: 10px 18px;
       border-radius: 10px;
       font-size: 16px;
       font-weight: bold;
@@ -112,45 +115,124 @@
     .selected-count {
       color: #2563eb;
       font-weight: bold;
-      margin-top: 10px;
+      margin-top: 6px;
+      font-size: 14px;
     }
     .selected-list {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
       justify-content: center;
-      margin-top: 12px;
+      margin-top: 8px;
     }
     .cartela-tag {
       background: #f3e8ff;
       color: #6b21a8;
       border: 1px solid #c084fc;
-      padding: 5px 10px;
+      padding: 4px 9px;
       border-radius: 8px;
       font-weight: bold;
-      font-size: 14px;
+      font-size: 13px;
     }
     .game-board {
-      margin-top: 20px;
-      padding-top: 15px;
+      margin-top: 15px;
+      padding-top: 12px;
       border-top: 1px solid #e2e8f0;
       display: none;
     }
     .current-ball {
-      width: 70px;
-      height: 70px;
-      background: #f59e0b;
+      width: 82px;
+      height: 82px;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
       color: white;
-      font-size: 28px;
+      font-size: 24px;
       font-weight: bold;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin: 10px auto;
-      box-shadow: 0 4px 10px rgba(245, 158, 11, 0.4);
+      margin: 8px auto;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.45);
+      border: 3px solid #fef3c7;
     }
-    .msg { color: #dc2626; font-size: 13px; margin-top: 8px; min-height: 18px; }
+    .history-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      justify-content: center;
+      margin-top: 8px;
+    }
+    .hist-pill {
+      background: #e2e8f0;
+      color: #334155;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    /* 5x5 ቢንጎ ካርቴላ ሰሌዳ */
+    .boards-container {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      margin-top: 15px;
+    }
+    .bingo-card {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .bingo-card.win-card {
+      border-color: #16a34a;
+      background: #f0fdf4;
+    }
+    .card-header-title {
+      font-weight: bold;
+      color: #475569;
+      margin-bottom: 6px;
+      font-size: 14px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .bingo-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+    }
+    .grid-head {
+      background: #1e293b;
+      color: white;
+      font-weight: bold;
+      padding: 6px 0;
+      border-radius: 6px;
+      font-size: 15px;
+    }
+    .grid-head.b { background: #2563eb; }
+    .grid-head.i { background: #dc2626; }
+    .grid-head.n { background: #16a34a; }
+    .grid-head.g { background: #d97706; }
+    .grid-head.o { background: #7e22ce; }
+    .grid-cell {
+      background: white;
+      border: 1px solid #cbd5e1;
+      padding: 9px 0;
+      border-radius: 6px;
+      font-weight: bold;
+      font-size: 15px;
+      color: #1e293b;
+    }
+    .grid-cell.marked {
+      background: #16a34a;
+      color: white;
+      border-color: #15803d;
+    }
+    .grid-cell.free {
+      background: #f59e0b;
+      color: white;
+      font-size: 12px;
+    }
+    .msg { color: #dc2626; font-size: 13px; margin-top: 6px; min-height: 18px; }
   </style>
 </head>
 <body>
@@ -184,11 +266,15 @@
     <div class="selected-count">የተመረጡ:- <span id="selectedCount">0</span> / 8</div>
     <div id="selectedList" class="selected-list"></div>
 
+    <!-- ዝወጸ ቁጽሪ -->
     <div id="gameBoard" class="game-board">
-      <div>ዝወጸ ቁጽሪ (Called Number)</div>
+      <div style="font-size: 14px; font-weight: bold;">ዝወጸ ቁጽሪ (Called Number)</div>
       <div id="currentBall" class="current-ball">--</div>
-      <div id="calledHistory" style="font-size: 13px; color: #64748b;"></div>
+      <div id="calledHistory" class="history-pills"></div>
     </div>
+
+    <!-- 5x5 ቢንጎ ካርቴላታት -->
+    <div id="boardsContainer" class="boards-container"></div>
   </div>
 
   <script>
@@ -199,7 +285,7 @@
     } catch (e) {}
 
     let balance = 1000;
-    let selectedCartelas = [];
+    let selectedCartelas = []; // { id: number, grid: number[][] }
     const MAX_CARTELAS = 8;
     const CARD_PRICE = 100;
 
@@ -209,24 +295,40 @@
     let drawInterval = null;
     let calledNumbers = [];
 
+    // 1. ንቁጽሪ ናብ B-I-N-G-O ፊደል መቐየሪ
+    function getBingoLetter(num) {
+      if (num >= 1 && num <= 15) return "B";
+      if (num >= 16 && num <= 30) return "I";
+      if (num >= 31 && num <= 45) return "N";
+      if (num >= 46 && num <= 60) return "G";
+      return "O";
+    }
+
+    // 2. ናይ ቁጽርን ፊደልን ድምጺ (Sound of B-I-N-G-O + Number)
     function playNumberSound(num) {
       if (!isSoundOn) return;
+      const letter = getBingoLetter(num);
+      const label = `${letter}-${num}`;
+
       try {
+        // መጀመርታ 'sounds/12.mp3' ይፍትን
         const audio = new Audio(`sounds/${num}.mp3`);
         audio.play().catch(() => {
-          speakFallback(num);
+          speakNumber(letter, num);
         });
       } catch (error) {
-        speakFallback(num);
+        speakNumber(letter, num);
       }
     }
 
-    function speakFallback(num) {
+    function speakNumber(letter, num) {
       try {
         if ('speechSynthesis' in window) {
           window.speechSynthesis.cancel();
-          const msg = new SpeechSynthesisUtterance(String(num));
-          msg.rate = 1.0;
+          const msg = new SpeechSynthesisUtterance(`${letter} ... ${num}`);
+          msg.lang = "en-US";
+          msg.rate = 0.95;
+          msg.pitch = 1.1;
           window.speechSynthesis.speak(msg);
         }
       } catch (e) {}
@@ -238,132 +340,42 @@
       if (isSoundOn) {
         btn.innerText = "🔊 ድምፅ ክፍት";
         btn.classList.remove("muted");
+        speakNumber("Bingo", "Sound On");
       } else {
         btn.innerText = "🔇 ድምፅ ዝጉ";
         btn.classList.add("muted");
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       }
     }
 
-    function selectCartela() {
-      const input = document.getElementById("cartelaInput");
-      const errorMsg = document.getElementById("errorMsg");
-      const num = parseInt(input.value);
-
-      errorMsg.innerText = "";
-
-      if (gameState !== "SELECTING") {
-        errorMsg.innerText = "ጸወታ ተጀሚሩ እዩ! ዝቕጽል ዙር ተጸበ።";
-        return;
-      }
-      if (isNaN(num) || num < 1 || num > 808) {
-        errorMsg.innerText = "በጃኻ ካብ 1 ክሳብ 808 ዘሎ ቁጽሪ ኣእቱ።";
-        return;
-      }
-      if (selectedCartelas.includes(num)) {
-        errorMsg.innerText = `ካርቴላ ቁጽሪ ${num} ድሮ መሪጽካዮ ኣለኻ።`;
-        return;
-      }
-      if (selectedCartelas.length >= MAX_CARTELAS) {
-        errorMsg.innerText = "ካብ 8 ካርቴላ ንላዕሊ ምምራጽ ኣይከኣልን።";
-        return;
-      }
-      if (balance < CARD_PRICE) {
-        errorMsg.innerText = "እኹል ሒሳብ የብልካን (100 ብር የድሊ)።";
-        return;
+    // 3. ንነፍሲ ወከፍ ካርቴላ ቁጽሪ (#1-#808) ፍሉይ 5x5 ሰሌዳ ምፍጣር
+    function generateCartelaGrid(cartelaId) {
+      let seed = cartelaId * 9301 + 49297;
+      function seededRandom() {
+        seed = (seed * 9301 + 49297) % 233280;
+        return seed / 233280;
       }
 
-      selectedCartelas.push(num);
-      balance -= CARD_PRICE;
+      const ranges = [,   // B,  // I,  // N,  // G
+        [61, 75]   // O
+      ];
 
-      document.getElementById("balanceText").innerText = balance;
-      document.getElementById("selectedCount").innerText = selectedCartelas.length;
-      input.value = "";
-
-      renderSelectedCartelas();
-    }
-
-    function renderSelectedCartelas() {
-      const list = document.getElementById("selectedList");
-      list.innerHTML = "";
-      selectedCartelas.forEach(c => {
-        const tag = document.createElement("div");
-        tag.className = "cartela-tag";
-        tag.innerText = `ካርቴላ #${c}`;
-        list.appendChild(tag);
-      });
-    }
-
-    function start247Loop() {
-      setInterval(() => {
-        if (gameState === "SELECTING") {
-          timeLeft--;
-          document.getElementById("timerText").innerText = timeLeft;
-
-          if (timeLeft <= 0) {
-            startLiveGame();
-          }
+      let cols = [];
+      for (let c = 0; c < 5; c++) {
+        let pool = [];
+        for (let n = ranges[c][0]; n <= ranges[c][1]; n++) pool.push(n);
+        // Shuffle using seed
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(seededRandom() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
         }
-      }, 1000);
-    }
+        cols.push(pool.slice(0, 5));
+      }
 
-    function startLiveGame() {
-      gameState = "PLAYING";
-      calledNumbers = [];
-      document.getElementById("selectBtn").disabled = true;
-      document.getElementById("cartelaInput").disabled = true;
-      document.getElementById("gameBoard").style.display = "block";
-
-      const badge = document.getElementById("statusBadge");
-      badge.classList.add("playing");
-      badge.innerHTML = "🎱 ጸወታ ይካየድ ኣሎ (LIVE)...";
-
-      drawInterval = setInterval(() => {
-        if (calledNumbers.length >= 75) {
-          endRoundAndReset();
-          return;
-        }
-
-        let nextNum;
-        do {
-          nextNum = Math.floor(Math.random() * 75) + 1;
-        } while (calledNumbers.includes(nextNum));
-
-        calledNumbers.push(nextNum);
-        document.getElementById("currentBall").innerText = nextNum;
-        document.getElementById("calledHistory").innerText =
-          "ዝወጹ ቁጽርታት: " + calledNumbers.slice(-10).join(", ");
-
-        playNumberSound(nextNum);
-
-        if (calledNumbers.length >= 20) {
-          endRoundAndReset();
-        }
-      }, 3000);
-    }
-
-    function endRoundAndReset() {
-      clearInterval(drawInterval);
-      const badge = document.getElementById("statusBadge");
-      badge.innerHTML = "🏆 ቢንጎ! ሓድሽ ዙር ይጅምር ኣሎ...";
-
-      setTimeout(() => {
-        gameState = "SELECTING";
-        timeLeft = 38;
-        selectedCartelas = [];
-        renderSelectedCartelas();
-
-        document.getElementById("selectedCount").innerText = "0";
-        document.getElementById("selectBtn").disabled = false;
-        document.getElementById("cartelaInput").disabled = false;
-        document.getElementById("gameBoard").style.display = "none";
-        document.getElementById("currentBall").innerText = "--";
-
-        badge.classList.remove("playing");
-        badge.innerHTML = `⏳ ካርቴላ መምረጫ:- <span id="timerText">${timeLeft}</span>s`;
-      }, 4000);
-    }
-
-    start247Loop();
-  </script>
-</body>
-</html>
+      // ናብ 5x5 መስመራት ምቕያር (ማእከላይ FREE = 0)
+      let grid = [];
+      for (let r = 0; r < 5; r++) {
+        let row = [];
+        for (let c = 0; c < 5; c++) {
+          if (r === 2 && c === 2) {
+    
