@@ -299,7 +299,7 @@
     } catch (e) {}
 
     var balance = 1000;
-    var selectedCartelas = new Array();
+    var selectedCartelas = [];
     var MAX_CARTELAS = 8;
     var CARD_PRICE = 100;
 
@@ -307,7 +307,7 @@
     var gameState = "SELECTING";
     var timeLeft = 38;
     var drawInterval = null;
-    var calledNumbers = new Array();
+    var calledNumbers = [];
 
     function getBingoLetter(num) {
       if (num >= 1 && num <= 15) return "B";
@@ -362,25 +362,29 @@
         return seed / 233280;
       }
 
-      var starts = new Array(1, 16, 31, 46, 61);
-      var ends = new Array(15, 30, 45, 60, 75);
+      var starts =;
+      var ends =;
 
-      var cols = new Array();
+      var cols = [];
       for (var c = 0; c < 5; c++) {
-        var pool = new Array();
-        for (var n = starts.at(c); n <= ends.at(c); n++) {
+        var pool = [];
+        for (var n = starts[c]; n <= ends[c]; n++) {
           pool.push(n);
         }
         for (var i = pool.length - 1; i > 0; i--) {
           var j = Math.floor(seededRandom() * (i + 1));
-          var temp = pool.at(i);
-          pool.splice(i, 1, pool.at(j));
-          pool.splice(j, 1, temp);
+          var temp = pool[i];
+          pool[i] = pool[j];
+          pool[j] = temp;
         }
         cols.push(pool.slice(0, 5));
       }
 
-      var grid = new Array();
+      var grid = [];
       for (var r = 0; r < 5; r++) {
-        var row = new Array();
+        var row = [];
+        for (var col = 0; col < 5; col++) {
+          if (r === 2 && col === 2) {
+            row.push(0);
+          } else {
     
