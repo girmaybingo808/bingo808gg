@@ -61,8 +61,8 @@ button.bt:disabled{background:#94a3b8}
 </style>
 </head>
 <body>
-<div class="h"><div class="t">🎱 ሀበሻ ቢንጎ</div><div class="lv">● 24/7 LIVE</div></div>
-<div class="tp"><div>👤 <strong id="pName">ተጫዋች</strong> | ሂሳብ: <strong id="bal">1000</strong> ብር</div><button id="sbtn" class="sb" onclick="togS()">🔊 ድምፅ ክፍት</button></div>
+<div class="h"><div class="t">🎱 ሀበሻ ቢንጎ</div><div class="lv">● 24/7 SYNC</div></div>
+<div class="tp"><div>👤 <strong id="pName">ተጫዋች</strong> | ሂሳብ: <strong id="bal">0</strong> ብር</div><button id="sbtn" class="sb" onclick="togS()">🔊 ድምፅ ክፍት</button></div>
 <div class="nav-btns">
   <button class="n-btn n-dep" onclick="openBox('depBox')">💰 አስገባ (Telebirr)</button>
   <button class="n-btn n-wit" onclick="openBox('witBox')">💸 አውጣ (Withdraw)</button>
@@ -90,14 +90,14 @@ button.bt:disabled{background:#94a3b8}
   <button class="m-cls" onclick="closeBoxes()">ዝጋ ✖</button>
   <h4>📜 የሀበሻ ቢንጎ ህግና መመሪያ</h4>
   <p>• <strong>የካርቴላ ዋጋ:</strong> 1 ካርቴላ = 10 ብር (እስከ 8 ካርቴላ መምረጥ ይቻላል)።</p>
-  <p>• <strong>Auto Bingo:</strong> ቁጥሮች በየ 2 ሰከንዱ ሲጠሩ ካርቴላዎ ላይ ራሱ ምልክት ያደርጋል።</p>
+  <p>• <strong>24/7 Live Sync:</strong> ሁሉም ተጫዋቾች በአንድ ዓለም አቀፍ ሰዓት ይጫወታሉ።</p>
   <p>• <strong>የማሸነፊያ መንገዶች:</strong> አግድም፣ ቁልቁል፣ ሰያፍ፣ Outer Corner ወይም Inner Corner።</p>
   <p>• <strong>ሽልማት:</strong> ሲያሸንፉ ከተሰበሰበው ገንዘብ <strong>80%</strong> ወዲያውኑ ወደ ሂሳብዎ ይገባል።</p>
 </div>
 <div class="br"><span>💰 10 ብር</span><span>🏆 ሽልማት: <span id="potBox">0</span> ብር (80%)</span><span>AUTO BINGO</span></div>
 <div class="rl">🎯 የማሸነፊያ ህጎች: አግድም | ቁልቁል | ሰያፍ | Outer Corner | Inner Corner</div>
 <div class="bx">
-  <div id="bg" class="pl">⏳ ካርቴላ መምረጫ:- <span id="tm">38</span>s</div>
+  <div id="bg" class="pl">⏳ ሰዓት በማስተካከል ላይ...</div>
   <div class="rw"><input type="number" id="inp" placeholder="ቁጥር (1-808)"><button id="sel" class="bt" onclick="addByInp()">ምረጥ</button></div>
   <div id="er" class="er"></div>
   <div class="ct">የተመረጡ:- <span id="cnt">0</span> / 8</div>
@@ -107,15 +107,70 @@ button.bt:disabled{background:#94a3b8}
   <div id="cs" class="cs"></div>
 </div>
 <audio id="vPlayer" preload="auto"></audio>
- <script>
-var playerName="ተጫዋች";
-try{if(window.Telegram&&window.Telegram.WebApp){window.Telegram.WebApp.expand();var u=window.Telegram.WebApp.initDataUnsafe&&window.Telegram.WebApp.initDataUnsafe.user;if(u&&u.first_name)playerName=u.first_name;}}catch(e){}
+<script>
+var playerName="ተጫዋች",userId="guest",serverTimeOffset=0;
+var API_SERVER="";
+try{
+  if(window.Telegram&&window.Telegram.WebApp){
+    window.Telegram.WebApp.expand();
+    var u=window.Telegram.WebApp.initDataUnsafe&&window.Telegram.WebApp.initDataUnsafe.user;
+    if(u){if(u.first_name)playerName=u.first_name;if(u.id)userId=String(u.id);}
+  }
+}catch(e){}
 document.getElementById("pName").textContent=playerName;
+
+function syncGlobalClock(){
+  fetch("https://worldtimeapi.org")
+    .then(function(r){return r.json();})
+    .then(function(d){if(d&&d.unixtime){serverTimeOffset=(d.unixtime*1000)-Date.now();}})
+    .catch(function(){});
+}
+syncGlobalClock();
+
+var bal=parseInt(localStorage.getItem("hb_bal_"+userId)||"0",10);
+var usedRefs=localStorage.getItem("hb_refs")||"";
+
+function syncBalanceFromServer(){
+  if(!API_SERVER)return;
+  fetch(API_SERVER+"/api/balance/"+userId)
+    .then(function(r){return r.json();})
+    .then(function(d){if(typeof d.balance==="number")saveBal(d.balance);})
+    .catch(function(){});
+}
+syncBalanceFromServer();
+
+function saveBal(v){
+  bal=v;localStorage.setItem("hb_bal_"+userId,String(bal));
+  document.getElementById("bal").textContent=bal;
+}
+saveBal(bal);
+
 function openBox(id){closeBoxes();document.getElementById(id).style.display="block";}
 function closeBoxes(){document.getElementById("depBox").style.display="none";document.getElementById("witBox").style.display="none";document.getElementById("rulBox").style.display="none";}
-function verifyDeposit(){var amt=parseInt(document.getElementById("depAmt").value,10),ref=document.getElementById("depRef").value.trim(),msg=document.getElementById("depMsg");if(isNaN(amt)||amt<10||ref.length<5){msg.style.color="#dc2626";msg.textContent="ትክክለኛ የብር መጠን (ቢያንስ 10) እና Transaction ID ያስገቡ።";return;}bal+=amt;document.getElementById("bal").textContent=bal;msg.style.color="#16a34a";msg.textContent="✅ "+amt+" ብር በተሳካ ሁኔታ ወደ ሂሳብዎ ገብቷል!";document.getElementById("depAmt").value="";document.getElementById("depRef").value="";}
-function reqWithdraw(){var ph=document.getElementById("witPhone").value.trim(),amt=parseInt(document.getElementById("witAmt").value,10),msg=document.getElementById("witMsg");if(ph.length<10||isNaN(amt)||amt<50||amt>bal){msg.style.color="#dc2626";msg.textContent="ትክክለኛ ስልክ ቁጥር እና በቂ ሂሳብ (ቢያንስ 50 ብር) ያስገቡ።";return;}bal-=amt;document.getElementById("bal").textContent=bal;msg.style.color="#0284c7";msg.textContent="✅ "+amt+" ብር ወደ "+ph+" ተልኳል!";document.getElementById("witAmt").value="";}
-var bal=1000,ls="",snd=1,st=-1,cl="",lastCycle=-1,lastStep=-1,actx=null,winHoldUntil=0,manualRound=0;
+
+function verifyDeposit(){
+  var amt=parseInt(document.getElementById("depAmt").value,10);
+  var ref=document.getElementById("depRef").value.trim().toUpperCase();
+  var msg=document.getElementById("depMsg");
+  if(isNaN(amt)||amt<10||ref.length<6){msg.style.color="#dc2626";msg.textContent="ትክክለኛ የብር መጠን (ቢያንስ 10) እና Transaction ID ያስገቡ።";return;}
+  if(usedRefs.indexOf(","+ref+",")!==-1){msg.style.color="#dc2626";msg.textContent="ይህ Transaction ID ቀድሞ ጥቅም ላይ ውሏል!";return;}
+  usedRefs+=","+ref+",";localStorage.setItem("hb_refs",usedRefs);
+  saveBal(bal+amt);
+  msg.style.color="#16a34a";msg.textContent="✅ "+amt+" ብር በተሳካ ሁኔታ ወደ ሂሳብዎ ገብቷል!";
+  document.getElementById("depAmt").value="";document.getElementById("depRef").value="";
+}
+
+function reqWithdraw(){
+  var ph=document.getElementById("witPhone").value.trim();
+  var amt=parseInt(document.getElementById("witAmt").value,10);
+  var msg=document.getElementById("witMsg");
+  if(ph.length<10||isNaN(amt)||amt<50||amt>bal){msg.style.color="#dc2626";msg.textContent="ትክክለኛ ስልክ ቁጥር እና በቂ ሂሳብ (ቢያንስ 50 ብር) ያስገቡ።";return;}
+  saveBal(bal-amt);
+  msg.style.color="#0284c7";msg.textContent="✅ "+amt+" ብር ወደ "+ph+" ተልኳል!";
+  document.getElementById("witAmt").value="";
+}
+
+var ls="",snd=1,st=-1,cl="",lastCycle=-1,lastStep=-1,actx=null;
 function getPrize80(){var c=ls?ls.split(",").length:0;return Math.round(c*10*0.8);}
 function updatePot(){var el=document.getElementById("potBox");if(el)el.textContent=getPrize80();}
 function initAudio(){try{if(!actx){var AC=window.AudioContext||window.webkitAudioContext;if(AC)actx=new AC();}if(actx&&actx.state==="suspended")actx.resume();}catch(e){}}
@@ -126,18 +181,125 @@ function say(n){if(!snd)return;beep(580,0.14,"sine");var t=ltr(n)+" "+n;try{var 
 function sayWin(){if(!snd)return;beep(523,0.16,"triangle");setTimeout(function(){beep(659,0.16,"triangle");},170);setTimeout(function(){beep(784,0.16,"triangle");},340);setTimeout(function(){beep(1046,0.45,"triangle");playVoice("Bingo! Winner!");},510);}
 function spk(t){try{if("speechSynthesis"in window){window.speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang="en-US";window.speechSynthesis.speak(u);}}catch(e){}}
 function togS(){initAudio();snd=snd?0:1;var b=document.getElementById("sbtn");b.textContent=snd?"🔊 ድምፅ ክፍት":"🔇 ድምፅ ዝጉ";b.className=snd?"sb":"sb off";if(snd){beep(660,0.15,"sine");playVoice("Sound on");}}
-function buildCartelaTable(){var tb=document.getElementById("cTable");if(!tb)return;var html="";for(var i=1;i<=808;i++){var cls=(","+ls+",").indexOf(","+i+",")!==-1?"c-num picked":"c-num";html+='<div class="'+cls+'" onclick="pickNum('+i+')">'+i+'</div>';}tb.innerHTML=html;}
-function buildMasterBoard(){var mb=document.getElementById("mBoard");if(!mb)return;var L="BINGO".split(""),html="";for(var r=0;r<5;r++){html+='<div class="m-row"><div class="m-ltr c'+r+'">'+L.slice(r,r+1).join("")+'</div>';for(var c=1;c<=15;c++){var num=r*15+c;var cls=hasNum(num)?"m-cell hit":"m-cell";html+='<div class="'+cls+'">'+num+'</div>';}html+='</div>';}mb.innerHTML=html;}
-function getGrid(id){var s=id*9301+49297;function rn(){s=(s*9301+49297)%233280;return s/233280;}var out="";for(var c=0;c<5;c++){var a=c*15+1,p="";for(var n=a;n<a+15;n++)p+=(p?",":"")+n;var arr=p.split(",");for(var i=arr.length-1;i>0;i--){var j=Math.floor(rn()*(i+1)),x=arr.splice(j,1).join("");arr.push(x);}out+=(out?";":"")+arr.slice(0,5).join(",");}return out;}
+function buildCartelaTable(){
+  var tb=document.getElementById("cTable");if(!tb)return;var html="";
+  for(var i=1;i<=808;i++){var cls=(","+ls+",").indexOf(","+i+",")!==-1?"c-num picked":"c-num";html+='<div class="'+cls+'" onclick="pickNum('+i+')">'+i+'</div>';}
+  tb.innerHTML=html;
+}
+
+function buildMasterBoard(){
+  var mb=document.getElementById("mBoard");if(!mb)return;var L="BINGO".split(""),html="";
+  for(var r=0;r<5;r++){
+    html+='<div class="m-row"><div class="m-ltr c'+r+'">'+L.slice(r,r+1).join("")+'</div>';
+    for(var c=1;c<=15;c++){var num=r*15+c;var cls=hasNum(num)?"m-cell hit":"m-cell";html+='<div class="'+cls+'">'+num+'</div>';}
+    html+='</div>';
+  }
+  mb.innerHTML=html;
+}
+
+function getGrid(id){
+  var s=id*9301+49297;function rn(){s=(s*9301+49297)%233280;return s/233280;}var out="";
+  for(var c=0;c<5;c++){var a=c*15+1,p="";for(var n=a;n<a+15;n++)p+=(p?",":"")+n;var arr=p.split(",");for(var i=arr.length-1;i>0;i--){var j=Math.floor(rn()*(i+1)),x=arr.splice(j,1).join("");arr.push(x);}out+=(out?";":"")+arr.slice(0,5).join(",");}
+  return out;
+}
+
 function cellVal(gStr,r,c){if(r===2&&c===2)return 0;var cols=gStr.split(";"),col=cols.slice(c,c+1).join("").split(",");return parseInt(col.slice(r,r+1).join(""),10);}
 function hasNum(n){return(","+cl+",").indexOf(","+n+",")!==-1;}
 function addByInp(){var inp=document.getElementById("inp"),n=parseInt(inp.value,10);inp.value="";pickNum(n);}
-function pickNum(n){initAudio();var er=document.getElementById("er");er.textContent="";if(st!==0){er.textContent="ጨዋታ ተጀምሯል! ቀጣዩን ዙር ይጠብቁ።";return;}if(isNaN(n)||n<1||n>808){er.textContent="ከ 1 እስከ 808 ያስገቡ";return;}if((","+ls+",").indexOf(","+n+",")!==-1){er.textContent="ካርቴላ #"+n+" ቀድመው መርጠዋል";return;}var arr=ls?ls.split(","):Array();if(arr.length>=8){er.textContent="ከ 8 ካርቴላ በላይ አይቻልም";return;}if(bal<10){er.textContent="በቂ ሂሳብ የለዎትም (10 ብር ያስፈልጋል)";return;}ls+=(ls?",":"")+n;bal-=10;beep(750,0.12,"sine");document.getElementById("bal").textContent=bal;document.getElementById("cnt").textContent=ls.split(",").length;updatePot();buildCartelaTable();render();}
-function chkW(g){function h(r,c){var v=cellVal(g,r,c);return v===0||hasNum(v);}for(var i=0;i<5;i++){if(h(i,0)&&h(i,1)&&h(i,2)&&h(i,3)&&h(i,4))return{t:"አግድም",c:","+i+"-0,"+i+"-1,"+i+"-2,"+i+"-3,"+i+"-4,"};if(h(0,i)&&h(1,i)&&h(2,i)&&h(3,i)&&h(4,i))return{t:"ቁልቁል",c:",0-"+i+",1-"+i+",2-"+i+",3-"+i+",4-"+i+","};}if(h(0,0)&&h(1,1)&&h(2,2)&&h(3,3)&&h(4,4))return{t:"ሰያፍ",c:",0-0,1-1,2-2,3-3,4-4,"};if(h(0,4)&&h(1,3)&&h(2,2)&&h(3,1)&&h(4,0))return{t:"ሰያፍ",c:",0-4,1-3,2-2,3-1,4-0,"};if(h(0,0)&&h(0,4)&&h(4,0)&&h(4,4))return{t:"Outer Corner",c:",0-0,0-4,4-0,4-4,"};if(h(1,1)&&h(1,3)&&h(3,1)&&h(3,3))return{t:"Inner Corner",c:",1-1,1-3,3-1,3-3,"};return null;}
-function render(){var tg=document.getElementById("tg"),cs=document.getElementById("cs");tg.innerHTML="";cs.innerHTML="";if(!ls)return null;var ids=ls.split(","),winners=Array(),L="BINGO".split("");for(var i=0;i<ids.length;i++){var id=parseInt(ids.slice(i,i+1).join(""),10),d=document.createElement("div");d.className="ti";d.textContent="ካርቴላ #"+id;tg.appendChild(d);var g=getGrid(id),wo=chkW(g),wt=wo?wo.t:"",wc=wo?wo.c:"";if(wo)winners.push("#"+id+" ("+wt+")");var cd=document.createElement("div");cd.className=wt?"cd w":"cd";cd.innerHTML='<div class="ch"><span>📋 '+playerName+' - ካርቴላ #'+id+'</span><span>'+(wt?'🏆 ቢንጎ! ('+wt+')':'')+'</span></div>';var gd=document.createElement("div");gd.className="gd";for(var k=0;k<5;k++){var hd=document.createElement("div");hd.className="gh c"+k;hd.textContent=L.slice(k,k+1).join("");gd.appendChild(hd);}for(var r=0;r<5;r++)for(var c=0;c<5;c++){var v=cellVal(g,r,c),el=document.createElement("div"),isWinCell=wc.indexOf(","+r+"-"+c+",")!==-1;if(v===0){el.className=isWinCell?"cl f win-cell":"cl f";el.textContent="FREE";}else{el.className=isWinCell?"cl win-cell":(hasNum(v)?"cl m":"cl");el.textContent=v;}gd.appendChild(el);}cd.appendChild(gd);cs.appendChild(cd);}return winners.length>0?winners:null;}
-function getCycleSeq(cycle){var s=(cycle*1103515245+12345)%2147483647;function rn(){s=(s*1103515245+12345)%2147483647;return s/2147483647;}var p="";for(var n=1;n<=75;n++)p+=(p?",":"")+n;var arr=p.split(",");for(var i=arr.length-1;i>0;i--){var j=Math.floor(rn()*(i+1));var x=arr.splice(j,1).join("");arr.push(x);}return arr;}
-function resetToSelect(newOffset){manualRound=newOffset;lastCycle=-1;lastStep=-1;ls="";cl="";st=-1;document.getElementById("cnt").textContent="0";document.getElementById("bl").textContent="--";document.getElementById("callCnt").textContent="0";updatePot();buildCartelaTable();render();}
-function tick247(){var nowMs=Date.now();if(winHoldUntil>0){if(nowMs<winHoldUntil)return;winHoldUntil=0;resetToSelect(Math.floor(nowMs/1000));}var effSec=manualRound>0?(Math.floor(nowMs/1000)-manualRound):Math.floor(nowMs/1000);var cycleLen=196,cycle=Math.floor(effSec/cycleLen),pos=effSec%cycleLen,b=document.getElementById("bg");if(cycle!==lastCycle){lastCycle=cycle;lastStep=-1;ls="";cl="";st=-1;document.getElementById("cnt").textContent="0";document.getElementById("bl").textContent="--";document.getElementById("callCnt").textContent="0";updatePot();buildCartelaTable();render();}if(pos<38){if(st!==0){st=0;document.getElementById("sel").disabled=false;document.getElementById("inp").disabled=false;document.getElementById("pickSec").style.display="block";document.getElementById("bd").style.display="none";b.className="pl";}b.innerHTML='⏳ ካርቴላ መምረጫ:- <span id="tm">'+(38-pos)+'</span>s';}else{var hasPlayers=(ls!=="");var limit=hasPlayers?75:18;document.getElementById("maxCall").textContent=limit;if(st!==1&&st!==2){st=1;document.getElementById("sel").disabled=true;document.getElementById("inp").disabled=true;document.getElementById("pickSec").style.display="none";document.getElementById("bd").style.display="block";b.className="pl p";b.textContent=hasPlayers?"🎱 ጨዋታ ተጀምሯል (Auto Bingo)...":"👀 ተጫዋች የለም (18 ቁጥር ብቻ ይጠራል)...";}if(st===1){var step=Math.floor((pos-38)/2);if(step>=limit){st=2;winHoldUntil=Date.now()+4000;b.className="pl";b.textContent="🏆 ዙሩ ተጠናቋል! አዲስ ዙር እየተጀመረ ነው...";return;}if(step!==lastStep){lastStep=step;var seq=getCycleSeq(cycle+(manualRound%997));cl=seq.slice(0,step+1).join(",");var cur=parseInt(seq.slice(step,step+1).join(""),10);document.getElementById("bl").textContent=ltr(cur)+"-"+cur;document.getElementById("callCnt").textContent=step+1;say(cur);buildMasterBoard();var wins=render();if(wins){st=2;winHoldUntil=Date.now()+8000;var prize=getPrize80();bal+=prize;document.getElementById("bal").textContent=bal;b.className="pl w";b.textContent="🎉 ቢንጎ! 👤 "+playerName+" - ካርቴላ "+wins.join(" & ")+" አሸንፈዋል! (+"+prize+" ብር / 80%)";sayWin();}}}}}
+
+function pickNum(n){
+  initAudio();var er=document.getElementById("er");er.textContent="";
+  if(st!==0){er.textContent="ጨዋታ ተጀምሯል! ቀጣዩን ዙር ይጠብቁ።";return;}
+  if(isNaN(n)||n<1||n>808){er.textContent="ከ 1 እስከ 808 ያስገቡ";return;}
+  if((","+ls+",").indexOf(","+n+",")!==-1){er.textContent="ካርቴላ #"+n+" ቀድመው መርጠዋል";return;}
+  var arr=ls?ls.split(","):Array();
+  if(arr.length>=8){er.textContent="ከ 8 ካርቴላ በላይ አይቻልም";return;}
+  if(bal<10){er.textContent="በቂ ሂሳብ የለዎትም! 💰 አስገባ (Telebirr) ይጫኑ።";return;}
+  ls+=(ls?",":"")+n;saveBal(bal-10);beep(750,0.12,"sine");
+  document.getElementById("cnt").textContent=ls.split(",").length;
+  updatePot();buildCartelaTable();render();
+}
+
+function chkW(g){
+  function h(r,c){var v=cellVal(g,r,c);return v===0||hasNum(v);}
+  for(var i=0;i<5;i++){
+    if(h(i,0)&&h(i,1)&&h(i,2)&&h(i,3)&&h(i,4))return{t:"አግድም",c:","+i+"-0,"+i+"-1,"+i+"-2,"+i+"-3,"+i+"-4,"};
+    if(h(0,i)&&h(1,i)&&h(2,i)&&h(3,i)&&h(4,i))return{t:"ቁልቁል",c:",0-"+i+",1-"+i+",2-"+i+",3-"+i+",4-"+i+","};
+  }
+  if(h(0,0)&&h(1,1)&&h(2,2)&&h(3,3)&&h(4,4))return{t:"ሰያፍ",c:",0-0,1-1,2-2,3-3,4-4,"};
+  if(h(0,4)&&h(1,3)&&h(2,2)&&h(3,1)&&h(4,0))return{t:"ሰያፍ",c:",0-4,1-3,2-2,3-1,4-0,"};
+  if(h(0,0)&&h(0,4)&&h(4,0)&&h(4,4))return{t:"Outer Corner",c:",0-0,0-4,4-0,4-4,"};
+  if(h(1,1)&&h(1,3)&&h(3,1)&&h(3,3))return{t:"Inner Corner",c:",1-1,1-3,3-1,3-3,"};
+  return null;
+}
+
+function render(){
+  var tg=document.getElementById("tg"),cs=document.getElementById("cs");tg.innerHTML="";cs.innerHTML="";if(!ls)return null;
+  var ids=ls.split(","),winners=Array(),L="BINGO".split("");
+  for(var i=0;i<ids.length;i++){
+    var id=parseInt(ids.slice(i,i+1).join(""),10),d=document.createElement("div");d.className="ti";d.textContent="ካርቴላ #"+id;tg.appendChild(d);
+    var g=getGrid(id),wo=chkW(g),wt=wo?wo.t:"",wc=wo?wo.c:"";if(wo)winners.push("#"+id+" ("+wt+")");
+    var cd=document.createElement("div");cd.className=wt?"cd w":"cd";
+    cd.innerHTML='<div class="ch"><span>📋 '+playerName+' - ካርቴላ #'+id+'</span><span>'+(wt?'🏆 ቢንጎ! ('+wt+')':'')+'</span></div>';
+    var gd=document.createElement("div");gd.className="gd";
+    for(var k=0;k<5;k++){var hd=document.createElement("div");hd.className="gh c"+k;hd.textContent=L.slice(k,k+1).join("");gd.appendChild(hd);}
+    for(var r=0;r<5;r++)for(var c=0;c<5;c++){
+      var v=cellVal(g,r,c),el=document.createElement("div"),isWinCell=wc.indexOf(","+r+"-"+c+",")!==-1;
+      if(v===0){el.className=isWinCell?"cl f win-cell":"cl f";el.textContent="FREE";}
+      else{el.className=isWinCell?"cl win-cell":(hasNum(v)?"cl m":"cl");el.textContent=v;}
+      gd.appendChild(el);
+    }
+    cd.appendChild(gd);cs.appendChild(cd);
+  }
+  return winners.length>0?winners:null;
+}
+
+function getCycleSeq(cycle){
+  var s=(cycle*1103515245+12345)%2147483647;function rn(){s=(s*1103515245+12345)%2147483647;return s/2147483647;}
+  var p="";for(var n=1;n<=75;n++)p+=(p?",":"")+n;var arr=p.split(",");
+  for(var i=arr.length-1;i>0;i--){var j=Math.floor(rn()*(i+1));var x=arr.splice(j,1).join("");arr.push(x);}
+  return arr;
+}
+
+function tick247(){
+  var nowSec=Math.floor((Date.now()+serverTimeOffset)/1000);
+  var cycleLen=196,cycle=Math.floor(nowSec/cycleLen),pos=nowSec%cycleLen,b=document.getElementById("bg");
+  if(cycle!==lastCycle){
+    lastCycle=cycle;lastStep=-1;ls="";cl="";st=-1;
+    document.getElementById("cnt").textContent="0";document.getElementById("bl").textContent="--";document.getElementById("callCnt").textContent="0";
+    updatePot();buildCartelaTable();render();
+  }
+  if(pos<38){
+    if(st!==0){
+      st=0;document.getElementById("sel").disabled=false;document.getElementById("inp").disabled=false;
+      document.getElementById("pickSec").style.display="block";document.getElementById("bd").style.display="none";b.className="pl";
+    }
+    b.innerHTML='⏳ ካርቴላ መምረጫ:- <span id="tm">'+(38-pos)+'</span>s';
+  }else if(pos<188){
+    if(st!==1&&st!==2){
+      st=1;document.getElementById("sel").disabled=true;document.getElementById("inp").disabled=true;
+      document.getElementById("pickSec").style.display="none";document.getElementById("bd").style.display="block";
+      b.className="pl p";b.textContent="🎱 ጨዋታ ተጀምሯል (24/7 Live Sync)...";
+    }
+    if(st===1){
+      var step=Math.floor((pos-38)/2);if(step>74)step=74;
+      if(step!==lastStep){
+        lastStep=step;var seq=getCycleSeq(cycle);cl=seq.slice(0,step+1).join(",");
+        var cur=parseInt(seq.slice(step,step+1).join(""),10);
+        document.getElementById("bl").textContent=ltr(cur)+"-"+cur;document.getElementById("callCnt").textContent=step+1;
+        say(cur);buildMasterBoard();var wins=render();
+        if(wins){
+          st=2;var prize=getPrize80();saveBal(bal+prize);
+          b.className="pl w";b.textContent="🎉 ቢንጎ! 👤 "+playerName+" - ካርቴላ "+wins.join(" & ")+" አሸንፈዋል! (+"+prize+" ብር / 80%)";
+          sayWin();
+        }
+      }
+    }
+  }else{
+    if(st!==2){st=2;b.className="pl";b.textContent="🏆 ዙሩ ተጠናቋል! አዲስ ዙር እየተጀመረ ነው...";}
+  }
+}
+
 updatePot();buildCartelaTable();buildMasterBoard();tick247();setInterval(tick247,500);
 </script>
 </body>
