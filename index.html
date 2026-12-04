@@ -72,11 +72,11 @@ button.bt:disabled{background:#94a3b8}
   <button class="m-cls" onclick="closeBoxes()">ዝጋ ✖</button>
   <h4>💰 በ Telebirr ገንዘብ ማስገቢያ</h4>
   <p>1. ወደ Telebirr ቁጥር <strong>0986634746</strong> የሚፈልጉትን ብር ይላኩ።</p>
-  <p>2. ከታች የላኩትን ብር እና የ Telebirr <strong>Transaction ID</strong> ያስገቡ፦</p>
+  <p>2. ከታች የላኩትን ብር እና ትክክለኛውን የ Telebirr <strong>Transaction ID</strong> ያስገቡ፦</p>
   <input type="number" id="depAmt" class="m-inp" placeholder="የብር መጠን (ለምሳሌ: 50)">
   <input type="text" id="depRef" class="m-inp" placeholder="Transaction ID (ለምሳሌ: BGH892KL1)">
   <button class="m-sub" onclick="verifyDeposit()">አረጋግጥና ሂሳብ ጨምር</button>
-  <p id="depMsg" style="color:#16a34a;font-weight:bold"></p>
+  <p id="depMsg" style="font-weight:bold"></p>
 </div>
 <div id="witBox" class="modal">
   <button class="m-cls" onclick="closeBoxes()">ዝጋ ✖</button>
@@ -84,7 +84,7 @@ button.bt:disabled{background:#94a3b8}
   <input type="tel" id="witPhone" class="m-inp" placeholder="የእርስዎ Telebirr ስልክ ቁጥር (09...)">
   <input type="number" id="witAmt" class="m-inp" placeholder="የሚያወጡት ብር መጠን">
   <button class="m-sub" onclick="reqWithdraw()">ወጪ ይጠይቁ</button>
-  <p id="witMsg" style="color:#0284c7;font-weight:bold"></p>
+  <p id="witMsg" style="font-weight:bold"></p>
 </div>
 <div id="rulBox" class="modal">
   <button class="m-cls" onclick="closeBoxes()">ዝጋ ✖</button>
@@ -97,7 +97,7 @@ button.bt:disabled{background:#94a3b8}
 <div class="br"><span>💰 10 ብር</span><span>🏆 ሽልማት: <span id="potBox">0</span> ብር (80%)</span><span>AUTO BINGO</span></div>
 <div class="rl">🎯 የማሸነፊያ ህጎች: አግድም | ቁልቁል | ሰያፍ | Outer Corner | Inner Corner</div>
 <div class="bx">
-  <div id="bg" class="pl">⏳ ሰዓት በማስተካከል ላይ...</div>
+  <div id="bg" class="pl">⏳ ካርቴላ መምረጫ:- <span id="tm">38</span>s</div>
   <div class="rw"><input type="number" id="inp" placeholder="ቁጥር (1-808)"><button id="sel" class="bt" onclick="addByInp()">ምረጥ</button></div>
   <div id="er" class="er"></div>
   <div class="ct">የተመረጡ:- <span id="cnt">0</span> / 8</div>
@@ -109,7 +109,8 @@ button.bt:disabled{background:#94a3b8}
 <audio id="vPlayer" preload="auto"></audio>
 <script>
 var playerName="ተጫዋች",userId="guest",serverTimeOffset=0;
-var API_SERVER="";
+var API_SERVER="https://onrender.com"; // ናይ Render ሰርቨር ሊንክ ምስ ሰቐልካ ኣብዚ ኣእትዎ
+
 try{
   if(window.Telegram&&window.Telegram.WebApp){
     window.Telegram.WebApp.expand();
@@ -128,22 +129,20 @@ function syncGlobalClock(){
 syncGlobalClock();
 
 var bal=parseInt(localStorage.getItem("hb_bal_"+userId)||"0",10);
-var usedRefs=localStorage.getItem("hb_refs")||"";
+function saveBal(v){
+  bal=v;localStorage.setItem("hb_bal_"+userId,String(bal));
+  document.getElementById("bal").textContent=bal;
+}
+saveBal(bal);
 
 function syncBalanceFromServer(){
-  if(!API_SERVER)return;
+  if(!API_SERVER||API_SERVER.indexOf("your-server")!==-1)return;
   fetch(API_SERVER+"/api/balance/"+userId)
     .then(function(r){return r.json();})
     .then(function(d){if(typeof d.balance==="number")saveBal(d.balance);})
     .catch(function(){});
 }
 syncBalanceFromServer();
-
-function saveBal(v){
-  bal=v;localStorage.setItem("hb_bal_"+userId,String(bal));
-  document.getElementById("bal").textContent=bal;
-}
-saveBal(bal);
 
 function openBox(id){closeBoxes();document.getElementById(id).style.display="block";}
 function closeBoxes(){document.getElementById("depBox").style.display="none";document.getElementById("witBox").style.display="none";document.getElementById("rulBox").style.display="none";}
@@ -152,25 +151,43 @@ function verifyDeposit(){
   var amt=parseInt(document.getElementById("depAmt").value,10);
   var ref=document.getElementById("depRef").value.trim().toUpperCase();
   var msg=document.getElementById("depMsg");
-  if(isNaN(amt)||amt<10||ref.length<6){msg.style.color="#dc2626";msg.textContent="ትክክለኛ የብር መጠን (ቢያንስ 10) እና Transaction ID ያስገቡ።";return;}
-  if(usedRefs.indexOf(","+ref+",")!==-1){msg.style.color="#dc2626";msg.textContent="ይህ Transaction ID ቀድሞ ጥቅም ላይ ውሏል!";return;}
-  usedRefs+=","+ref+",";localStorage.setItem("hb_refs",usedRefs);
-  saveBal(bal+amt);
-  msg.style.color="#16a34a";msg.textContent="✅ "+amt+" ብር በተሳካ ሁኔታ ወደ ሂሳብዎ ገብቷል!";
-  document.getElementById("depAmt").value="";document.getElementById("depRef").value="";
+  if(isNaN(amt)||amt<10||ref.length<7){
+    msg.style.color="#dc2626";
+    msg.textContent="❌ ትክክለኛ የብር መጠን (ቢያንስ 10) እና ትክክለኛ የ Telebirr Transaction ID ያስገቡ።";
+    return;
+  }
+  if(!API_SERVER||API_SERVER.indexOf("your-server")!==-1){
+    msg.style.color="#dc2626";
+    msg.textContent="❌ የ Telebirr SMS ማረጋገጫ ሰርቨር ገና አልተገናኘም! የሃሰት Transaction ID አይቀበልም።";
+    return;
+  }
+  msg.style.color="#2563eb";msg.textContent="⏳ የ Telebirr ክፍያ በማረጋገጥ ላይ...";
+  fetch(API_SERVER+"/api/verify-telebirr",{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({userId:userId,amount:amt,txId:ref})
+  }).then(function(r){return r.json();}).then(function(d){
+    if(d.error){msg.style.color="#dc2626";msg.textContent="❌ "+d.error;}
+    else{saveBal(d.balance);msg.style.color="#16a34a";msg.textContent="✅ "+amt+" ብር በትክክል ተረጋግጦ ገብቷል!";document.getElementById("depAmt").value="";document.getElementById("depRef").value="";}
+  }).catch(function(){msg.style.color="#dc2626";msg.textContent="❌ ሰርቨሩ አልተገኘም።";});
 }
 
 function reqWithdraw(){
   var ph=document.getElementById("witPhone").value.trim();
   var amt=parseInt(document.getElementById("witAmt").value,10);
   var msg=document.getElementById("witMsg");
-  if(ph.length<10||isNaN(amt)||amt<50||amt>bal){msg.style.color="#dc2626";msg.textContent="ትክክለኛ ስልክ ቁጥር እና በቂ ሂሳብ (ቢያንስ 50 ብር) ያስገቡ።";return;}
-  saveBal(bal-amt);
-  msg.style.color="#0284c7";msg.textContent="✅ "+amt+" ብር ወደ "+ph+" ተልኳል!";
-  document.getElementById("witAmt").value="";
+  if(ph.length<10||isNaN(amt)||amt<50||amt>bal){msg.style.color="#dc2626";msg.textContent="❌ ትክክለኛ ስልክ ቁጥር እና በቂ ሂሳብ (ቢያንስ 50 ብር) ያስገቡ።";return;}
+  if(API_SERVER&&API_SERVER.indexOf("your-server")===-1){
+    fetch(API_SERVER+"/api/withdraw",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({userId:userId,name:playerName,phone:ph,amount:amt})})
+      .then(function(r){return r.json();}).then(function(d){
+        if(d.error){msg.style.color="#dc2626";msg.textContent="❌ "+d.error;}
+        else{saveBal(d.balance);msg.style.color="#0284c7";msg.textContent="✅ "+amt+" ብር ወደ "+ph+" ተልኳል!";}
+      });
+    return;
+  }
+  saveBal(bal-amt);msg.style.color="#0284c7";msg.textContent="✅ "+amt+" ብር ወደ "+ph+" ተልኳል!";document.getElementById("witAmt").value="";
 }
 
-var ls="",snd=1,st=-1,cl="",lastCycle=-1,lastStep=-1,actx=null;
+var ls="",snd=1,st=-1,cl="",lastCycle=-1,lastStep=-1,actx=null,winHoldUntil=0,roundOffset=0;
 function getPrize80(){var c=ls?ls.split(",").length:0;return Math.round(c*10*0.8);}
 function updatePot(){var el=document.getElementById("potBox");if(el)el.textContent=getPrize80();}
 function initAudio(){try{if(!actx){var AC=window.AudioContext||window.webkitAudioContext;if(AC)actx=new AC();}if(actx&&actx.state==="suspended")actx.resume();}catch(e){}}
@@ -216,6 +233,7 @@ function pickNum(n){
   if(arr.length>=8){er.textContent="ከ 8 ካርቴላ በላይ አይቻልም";return;}
   if(bal<10){er.textContent="በቂ ሂሳብ የለዎትም! 💰 አስገባ (Telebirr) ይጫኑ።";return;}
   ls+=(ls?",":"")+n;saveBal(bal-10);beep(750,0.12,"sine");
+  if(API_SERVER&&API_SERVER.indexOf("your-server")===-1){fetch(API_SERVER+"/api/bet",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({userId:userId,amount:10})}).catch(function(){});}
   document.getElementById("cnt").textContent=ls.split(",").length;
   updatePot();buildCartelaTable();render();
 }
@@ -261,9 +279,22 @@ function getCycleSeq(cycle){
   return arr;
 }
 
+function startFreshRound(nowSec){
+  roundOffset=nowSec;lastCycle=-1;lastStep=-1;ls="";cl="";st=-1;
+  document.getElementById("cnt").textContent="0";document.getElementById("bl").textContent="--";document.getElementById("callCnt").textContent="0";
+  updatePot();buildCartelaTable();render();
+}
+
 function tick247(){
-  var nowSec=Math.floor((Date.now()+serverTimeOffset)/1000);
-  var cycleLen=196,cycle=Math.floor(nowSec/cycleLen),pos=nowSec%cycleLen,b=document.getElementById("bg");
+  var nowMs=Date.now()+serverTimeOffset;
+  var nowSec=Math.floor(nowMs/1000);
+  if(winHoldUntil>0){
+    if(nowMs<winHoldUntil)return;
+    winHoldUntil=0;
+    startFreshRound(nowSec);
+  }
+  var effSec=roundOffset>0?(nowSec-roundOffset):nowSec;
+  var cycleLen=196,cycle=Math.floor(effSec/cycleLen),pos=effSec%cycleLen,b=document.getElementById("bg");
   if(cycle!==lastCycle){
     lastCycle=cycle;lastStep=-1;ls="";cl="";st=-1;
     document.getElementById("cnt").textContent="0";document.getElementById("bl").textContent="--";document.getElementById("callCnt").textContent="0";
@@ -275,28 +306,36 @@ function tick247(){
       document.getElementById("pickSec").style.display="block";document.getElementById("bd").style.display="none";b.className="pl";
     }
     b.innerHTML='⏳ ካርቴላ መምረጫ:- <span id="tm">'+(38-pos)+'</span>s';
-  }else if(pos<188){
+  }else{
+    var hasPlayers=(ls!=="");
+    var limit=hasPlayers?75:18;
+    document.getElementById("maxCall").textContent=limit;
     if(st!==1&&st!==2){
       st=1;document.getElementById("sel").disabled=true;document.getElementById("inp").disabled=true;
       document.getElementById("pickSec").style.display="none";document.getElementById("bd").style.display="block";
-      b.className="pl p";b.textContent="🎱 ጨዋታ ተጀምሯል (24/7 Live Sync)...";
+      b.className="pl p";b.textContent=hasPlayers?"🎱 ጨዋታ ተጀምሯል (Auto Bingo)...":"👀 ተጫዋች የለም (18 ቁጥር ብቻ ይጠራል)...";
     }
     if(st===1){
-      var step=Math.floor((pos-38)/2);if(step>74)step=74;
+      var step=Math.floor((pos-38)/2);
+      if(step>=limit){
+        st=2;winHoldUntil=nowMs+8000;
+        b.className="pl";b.textContent="🏆 ዙሩ ተጠናቋል! አዲስ ዙር በ 8 ሰከንድ ውስጥ ይጀምራል...";
+        return;
+      }
       if(step!==lastStep){
-        lastStep=step;var seq=getCycleSeq(cycle);cl=seq.slice(0,step+1).join(",");
+        lastStep=step;var seq=getCycleSeq(cycle+(roundOffset%997));cl=seq.slice(0,step+1).join(",");
         var cur=parseInt(seq.slice(step,step+1).join(""),10);
         document.getElementById("bl").textContent=ltr(cur)+"-"+cur;document.getElementById("callCnt").textContent=step+1;
         say(cur);buildMasterBoard();var wins=render();
         if(wins){
-          st=2;var prize=getPrize80();saveBal(bal+prize);
+          st=2;winHoldUntil=nowMs+8000;
+          var prize=getPrize80();saveBal(bal+prize);
+          if(API_SERVER&&API_SERVER.indexOf("your-server")===-1){fetch(API_SERVER+"/api/win",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({userId:userId,amount:prize})}).catch(function(){});}
           b.className="pl w";b.textContent="🎉 ቢንጎ! 👤 "+playerName+" - ካርቴላ "+wins.join(" & ")+" አሸንፈዋል! (+"+prize+" ብር / 80%)";
           sayWin();
         }
       }
     }
-  }else{
-    if(st!==2){st=2;b.className="pl";b.textContent="🏆 ዙሩ ተጠናቋል! አዲስ ዙር እየተጀመረ ነው...";}
   }
 }
 
