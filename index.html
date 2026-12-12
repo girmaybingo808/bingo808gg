@@ -262,12 +262,12 @@ function render(){
 }
 
 var lastCountdownBeep=-1;
+var shownList=[];
 
 function syncServerState(){
   apiCall("/api/game-state?userId="+userId)
     .then(function(s){
       st=s.state;
-      cl=s.called.join(",");
       takenCards=s.takenCards||[];
       myCards=s.myCards||[];
       bal=s.balance;
@@ -278,7 +278,7 @@ function syncServerState(){
       document.getElementById("potBox").textContent=s.prize80;
 
       if(s.roundId!==lastRoundId){
-        lastRoundId=s.roundId;lastSpokenNum=-1;lastCountdownBeep=-1;
+        lastRoundId=s.roundId;lastSpokenNum=-1;lastCountdownBeep=-1;shownList=[];cl="";
         buildCartelaTable();render();
       }
 
@@ -301,13 +301,15 @@ function syncServerState(){
         document.getElementById("pickSec").style.display="none";
         document.getElementById("bd").style.display="block";
         document.getElementById("maxCall").textContent=s.maxCall;
-        document.getElementById("callCnt").textContent=s.called.length;
         b.className="pl p";
         b.textContent=takenCards.length>0?"🎱 ጨዋታ ተጀምሯል (24/7 Live)...":"👀 ተጫዋች የለም (18 ቁጥር ብቻ ይጠራል)...";
-        if(s.called.length>0){
-          var cur=s.called[s.called.length-1];
-          document.getElementById("bl").textContent=ltr(cur)+"-"+cur;
-          if(cur!==lastSpokenNum){lastSpokenNum=cur;say(cur);}
+        if(s.called.length>shownList.length){
+          var nextN=s.called[shownList.length];
+          shownList.push(nextN);
+          cl=shownList.join(",");
+          document.getElementById("callCnt").textContent=shownList.length;
+          document.getElementById("bl").textContent=ltr(nextN)+"-"+nextN;
+          say(nextN);
         }
         buildMasterBoard();render();
       }else if(st===2){
@@ -315,6 +317,13 @@ function syncServerState(){
         document.getElementById("inp").disabled=true;
         document.getElementById("pickSec").style.display="none";
         document.getElementById("bd").style.display="block";
+        shownList=s.called.slice();
+        cl=shownList.join(",");
+        document.getElementById("callCnt").textContent=shownList.length;
+        if(shownList.length>0){
+          var lastN=shownList[shownList.length-1];
+          document.getElementById("bl").textContent=ltr(lastN)+"-"+lastN;
+        }
         buildMasterBoard();render();
         if(s.winnersText){
           b.className="pl w";
