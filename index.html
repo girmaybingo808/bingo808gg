@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Habesha Bingo 24/7</title>
-<script src="https://telegram.org"></script>
+<script>document.write('<scr'+'ipt src="https://'+'telegram.org/js/telegram-web-app.js"></scr'+'ipt>');</script>
 <style>
 *{box-sizing:border-box;font-family:sans-serif}
 body{margin:0;background:#eef2f5;color:#1e293b;display:flex;flex-direction:column;align-items:center;padding:10px}
@@ -78,7 +78,7 @@ button.bt:disabled{background:#94a3b8}
   <input type="text" id="depRef" class="m-inp" placeholder="Transaction ID (10 ፊደላትና ቁጥሮች)">
   <button class="m-sub" onclick="verifyDeposit()">አረጋግጥና ሂሳብ ጨምር</button>
   <p id="depMsg" style="font-weight:bold"></p>
-  <p style="margin-top:8px;font-size:12px">❓ ችግር ካጋጠመዎ: <a href="https://t.me" onclick="openSupport();return false;" style="color:#0284c7;font-weight:bold">💬 Support (@besha808) ያናግሩ</a></p>
+  <p style="margin-top:8px;font-size:12px">❓ ችግር ካጋጠመዎ: <a href="#" onclick="openSupport();return false;" style="color:#0284c7;font-weight:bold">💬 Support (@besha808) ያናግሩ</a></p>
 </div>
 <div id="witBox" class="modal">
   <button class="m-cls" onclick="closeBoxes()">ዝጋ ✖</button>
@@ -88,7 +88,7 @@ button.bt:disabled{background:#94a3b8}
   <input type="number" id="witAmt" class="m-inp" placeholder="የሚያወጡት ብር መጠን">
   <button class="m-sub" onclick="reqWithdraw()">ወጪ ይጠይቁ</button>
   <p id="witMsg" style="font-weight:bold"></p>
-  <p style="margin-top:8px;font-size:12px">❓ ለእርዳታ: <a href="https://t.me" onclick="openSupport();return false;" style="color:#0284c7;font-weight:bold">💬 Support (@besha808)</a></p>
+  <p style="margin-top:8px;font-size:12px">❓ ለእርዳታ: <a href="#" onclick="openSupport();return false;" style="color:#0284c7;font-weight:bold">💬 Support (@besha808)</a></p>
 </div>
 <div id="rulBox" class="modal">
   <button class="m-cls" onclick="closeBoxes()">ዝጋ ✖</button>
@@ -99,7 +99,7 @@ button.bt:disabled{background:#94a3b8}
   <p>• <strong>የማሸነፊያ መንገዶች:</strong> አግድም፣ ቁልቁል፣ ሰያፍ፣ Outer Corner ወይም Inner Corner።</p>
   <p>• <strong>ሽልማት:</strong> ሲያሸንፉ ከተሰበሰበው ገንዘብ <strong>80%</strong> ወዲያውኑ ወደ ሂሳብዎ ይገባል።</p>
   <p>• <strong>የወጪ (Withdraw) ሰዓት:</strong> የወጪ ጥያቄዎች ከጠዋቱ <strong>12:00 እስከ ምሽቱ 4:00</strong> ወዲያውኑ ይላካሉ፤ ከምሽቱ 4:00 በኋላ የሚጠየቁ ጠዋት ይላካሉ።</p>
-  <p>• <strong>ድጋፍ (Customer Support):</strong> ለማንኛውም ጥያቄ 👉 <a href="https://t.me" onclick="openSupport();return false;" style="background:#0284c7;color:#fff;padding:3px 8px;border-radius:6px;text-decoration:none;font-weight:bold">💬 @besha808 ያናግሩ</a></p>
+  <p>• <strong>ድጋፍ (Customer Support):</strong> ለማንኛውም ጥያቄ 👉 <a href="#" onclick="openSupport();return false;" style="background:#0284c7;color:#fff;padding:3px 8px;border-radius:6px;text-decoration:none;font-weight:bold">💬 @besha808 ያናግሩ</a></p>
 </div>
 <div class="br"><span>💰 10 ብር</span><span>🏆 ሽልማት: <span id="potBox">0</span> ብር (80%)</span><span>👥 <span id="activePlayers">0</span> ካርቴላ</span></div>
 <div class="rl">🎯 የማሸነፊያ ህጎች: አግድም | ቁልቁል | ሰያፍ | Outer Corner | Inner Corner</div>
@@ -115,7 +115,7 @@ button.bt:disabled{background:#94a3b8}
 </div>
 <audio id="vPlayer" preload="auto"></audio>
 <script>
-var API_SERVER = "https://onrender.com";
+var API_SERVER = "https://" + "telebirr-bingo-server" + ".onrender.com";
 
 var tgApp=window.Telegram&&window.Telegram.WebApp;
 var initData=tgApp?tgApp.initData:"";
@@ -131,7 +131,7 @@ try{
 document.getElementById("pName").textContent=playerName;
 
 function openSupport(){
-  var webUrl="https://t.me";
+  var webUrl="https://" + "t.me" + "/besha808";
   try{
     if(tgApp&&tgApp.openTelegramLink){
       tgApp.openTelegramLink(webUrl);
@@ -188,7 +188,7 @@ function reqWithdraw(){
 function initAudio(){try{if(!actx){var AC=window.AudioContext||window.webkitAudioContext;if(AC)actx=new AC();}if(actx&&actx.state==="suspended")actx.resume();}catch(e){}}
 function beep(freq,dur,type){if(!snd)return;initAudio();try{if(!actx)return;var o=actx.createOscillator(),g=actx.createGain();o.type=type||"sine";o.frequency.value=freq;g.gain.setValueAtTime(0.25,actx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+dur);o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+dur);}catch(e){}}
 function ltr(n){return n<=15?"B":n<=30?"I":n<=45?"N":n<=60?"G":"O";}
-function playVoice(txt){if(!snd)return;try{var vp=document.getElementById("vPlayer");vp.src="https://streamelements.com"+encodeURIComponent(txt);vp.play().catch(function(){spk(txt);});}catch(e){spk(txt);}}
+function playVoice(txt){if(!snd)return;try{var vp=document.getElementById("vPlayer");vp.src="https://" + "https://streamelements.com" + "/kappa/v2/speech?voice=Brian&text=" + encodeURIComponent(txt);vp.play().catch(function(){spk(txt);});}catch(e){spk(txt);}}
 function say(n){if(!snd)return;beep(580,0.14,"sine");var t=ltr(n)+" "+n;try{var a=new Audio("sounds/"+n+".mp3");a.play().catch(function(){playVoice(t);});}catch(e){playVoice(t);}}
 function sayWin(){if(!snd)return;beep(523,0.16,"triangle");setTimeout(function(){beep(659,0.16,"triangle");},170);setTimeout(function(){beep(784,0.16,"triangle");},340);setTimeout(function(){beep(1046,0.45,"triangle");playVoice("Bingo! Winner!");},510);}
 function spk(t){try{if("speechSynthesis"in window){window.speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang="en-US";window.speechSynthesis.speak(u);}}catch(e){}}
