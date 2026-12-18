@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Habesha Bingo 24/7</title>
-<script>document.write('<scr'+'ipt src="https://'+'telegram.org'+'/js/telegram-web-app.js"></scr'+'ipt>');</script>
+<script>document.write('<scr'+'ipt src="https://'+'telegram.org/js/telegram-web-app.js"></scr'+'ipt>');</script>
 <style>
 *{box-sizing:border-box;font-family:sans-serif}
 body{margin:0;background:#eef2f5;color:#1e293b;display:flex;flex-direction:column;align-items:center;padding:10px}
@@ -132,7 +132,7 @@ document.getElementById("pName").textContent=playerName;
 
 function openSupport(){
   var u="besha808";
-  var webUrl="https://" + "t.me" + "/" + u;
+  var webUrl="https://" + "t.me/" + u;
   try{
     if(tgApp&&tgApp.openTelegramLink){
       tgApp.openTelegramLink(webUrl);
@@ -189,7 +189,7 @@ function reqWithdraw(){
 function initAudio(){try{if(!actx){var AC=window.AudioContext||window.webkitAudioContext;if(AC)actx=new AC();}if(actx&&actx.state==="suspended")actx.resume();}catch(e){}}
 function beep(freq,dur,type){if(!snd)return;initAudio();try{if(!actx)return;var o=actx.createOscillator(),g=actx.createGain();o.type=type||"sine";o.frequency.value=freq;g.gain.setValueAtTime(0.25,actx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+dur);o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+dur);}catch(e){}}
 function ltr(n){return n<=15?"B":n<=30?"I":n<=45?"N":n<=60?"G":"O";}
-function playVoice(txt){if(!snd)return;try{var vp=document.getElementById("vPlayer");vp.src="https://" + "https://streamelements.com" + "/kappa/v2/speech?voice=Brian&text=" + encodeURIComponent(txt);vp.play().catch(function(){spk(txt);});}catch(e){spk(txt);}}
+function playVoice(txt){if(!snd)return;try{var vp=document.getElementById("vPlayer");vp.src="https://" + "https://streamelements.com" + encodeURIComponent(txt);vp.play().catch(function(){spk(txt);});}catch(e){spk(txt);}}
 function say(n){if(!snd)return;beep(580,0.14,"sine");var t=ltr(n)+" "+n;try{var a=new Audio("sounds/"+n+".mp3");a.play().catch(function(){playVoice(t);});}catch(e){playVoice(t);}}
 function sayWin(){if(!snd)return;beep(523,0.16,"triangle");setTimeout(function(){beep(659,0.16,"triangle");},170);setTimeout(function(){beep(784,0.16,"triangle");},340);setTimeout(function(){beep(1046,0.45,"triangle");playVoice("Bingo! Winner!");},510);}
 function spk(t){try{if("speechSynthesis"in window){window.speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang="en-US";window.speechSynthesis.speak(u);}}catch(e){}}
