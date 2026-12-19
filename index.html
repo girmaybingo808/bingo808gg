@@ -47,7 +47,9 @@ button.bt:disabled{background:#94a3b8}
 .m-cell{background:#fff;border:1px solid #e2e8f0;font-size:10px;padding:4px 0;border-radius:3px;color:#64748b;font-weight:bold}
 .m-cell.hit{background:#b91c1c;color:#fff;border-color:#991b1b}
 .bd{margin-top:12px;padding-top:10px;border-top:1px solid #e2e8f0;display:none}
-.bl{width:76px;height:76px;background:#f59e0b;color:#fff;font-size:23px;font-weight:bold;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:6px auto;border:3px solid #fef3c7}
+@keyframes bluePulse{0%{box-shadow:0 0 6px #3b82f6,0 0 12px #93c5fd;transform:scale(0.96)}50%{box-shadow:0 0 24px #2563eb,0 0 42px #60a5fa;transform:scale(1.06)}100%{box-shadow:0 0 8px #3b82f6,0 0 16px #93c5fd;transform:scale(1)}}
+.bl{width:80px;height:80px;background:radial-gradient(circle at 30% 30%,#60a5fa,#1d4ed8);color:#fff;font-size:23px;font-weight:bold;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:8px auto;border:3px solid #bfdbfe;box-shadow:0 0 15px #3b82f6;transition:all .3s}
+.bl.flash{animation:bluePulse 0.85s ease-in-out}
 .cs{display:flex;flex-direction:column;gap:14px;margin-top:14px}
 .cd{background:#f8fafc;border:2px solid #cbd5e1;border-radius:12px;padding:10px}
 .cd.w{border-color:#16a34a;background:#f0fdf4}
@@ -116,8 +118,7 @@ button.bt:disabled{background:#94a3b8}
 </div>
 <audio id="vPlayer" preload="auto"></audio>
 <script>
-var srvHost = "telebirr-bingo-server" + ".onrender.com";
-var API_SERVER = "https://" + srvHost;
+var API_SERVER = "https://" + "telebirr-bingo-server" + ".onrender.com";
 
 var tgApp=window.Telegram&&window.Telegram.WebApp;
 var initData=tgApp?tgApp.initData:"";
@@ -134,8 +135,7 @@ document.getElementById("pName").textContent=playerName;
 
 function openSupport(e){
   if(e)e.preventDefault();
-  var tgDomain = "t.me" + "/besha808";
-  var link = "https://" + tgDomain;
+  var link="https://" + "t.me" + "/besha808";
   if(tgApp&&tgApp.openTelegramLink){
     tgApp.openTelegramLink(link);
     setTimeout(function(){tgApp.close();},300);
@@ -191,7 +191,7 @@ function reqWithdraw(){
 function initAudio(){try{if(!actx){var AC=window.AudioContext||window.webkitAudioContext;if(AC)actx=new AC();}if(actx&&actx.state==="suspended")actx.resume();}catch(e){}}
 function beep(freq,dur,type){if(!snd)return;initAudio();try{if(!actx)return;var o=actx.createOscillator(),g=actx.createGain();o.type=type||"sine";o.frequency.value=freq;g.gain.setValueAtTime(0.25,actx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+dur);o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+dur);}catch(e){}}
 function ltr(n){return n<=15?"B":n<=30?"I":n<=45?"N":n<=60?"G":"O";}
-function playVoice(txt){if(!snd)return;try{var vp=document.getElementById("vPlayer");var vHost="https://streamelements.com"+"/kappa/v2/speech?voice=Brian&text=";vp.src="https://"+vHost+encodeURIComponent(txt);vp.play().catch(function(){spk(txt);});}catch(e){spk(txt);}}
+function playVoice(txt){if(!snd)return;try{var vp=document.getElementById("vPlayer");vp.src="https://" + "https://streamelements.com" + encodeURIComponent(txt);vp.play().catch(function(){spk(txt);});}catch(e){spk(txt);}}
 function say(n){if(!snd)return;beep(580,0.14,"sine");var t=ltr(n)+" "+n;try{var a=new Audio("sounds/"+n+".mp3");a.play().catch(function(){playVoice(t);});}catch(e){playVoice(t);}}
 function sayWin(){if(!snd)return;beep(523,0.16,"triangle");setTimeout(function(){beep(659,0.16,"triangle");},170);setTimeout(function(){beep(784,0.16,"triangle");},340);setTimeout(function(){beep(1046,0.45,"triangle");playVoice("Bingo! Winner!");},510);}
 function spk(t){try{if("speechSynthesis"in window){window.speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang="en-US";window.speechSynthesis.speak(u);}}catch(e){}}
@@ -342,11 +342,15 @@ function syncServerState(){
         b.className="pl p";
         b.textContent=takenCards.length>0?"🎱 ጨዋታ ተጀምሯል (24/7 Live)...":"👀 ተጫዋች የለም (18 ቁጥር ብቻ ይጠራል)...";
         if(s.called.length>shownList.length){
-          var nextN=s.called[shownList.length];
-          shownList.push(nextN);
+          var nextN=s.called[s.called.length-1];
+          shownList=s.called.slice();
           cl=shownList.join(",");
           document.getElementById("callCnt").textContent=shownList.length;
-          document.getElementById("bl").textContent=ltr(nextN)+"-"+nextN;
+          var blEl=document.getElementById("bl");
+          blEl.textContent=ltr(nextN)+"-"+nextN;
+          blEl.classList.remove("flash");
+          void blEl.offsetWidth;
+          blEl.classList.add("flash");
           say(nextN);
         }
         buildMasterBoard();render();
@@ -367,7 +371,11 @@ function syncServerState(){
           b.className="pl w";
           b.textContent="🎉 ቢንጎ! "+s.winnersText+" አሸንፈዋል! (+"+s.prize80+" ብር) ("+s.timeLeft+"s)";
           renderWinnerCards(s.winnersList);
-          if(lastSpokenNum!==-999){lastSpokenNum=-999;sayWin();}
+          if(lastSpokenNum!==-999){
+            lastSpokenNum=-999;
+            try{var vp=document.getElementById("vPlayer");if(vp){vp.pause();vp.currentTime=0;}}catch(e){}
+            sayWin();
+          }
         }else{
           b.className="pl";
           b.textContent="🏆 ዙሩ ተጠናቋል! አዲስ ዙር በ "+s.timeLeft+"s ይጀምራል...";
