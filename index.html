@@ -105,6 +105,7 @@ button.bt:disabled{background:#94a3b8}
 <div class="rl">🎯 የማሸነፊያ ህጎች: አግድም | ቁልቁል | ሰያፍ | Outer Corner | Inner Corner</div>
 <div class="bx">
   <div id="bg" class="pl">⏳ ከሰርቨር ጋር በመገናኘት ላይ...</div>
+  <div id="winCardsBox" class="cs"></div>
   <div class="rw"><input type="number" id="inp" placeholder="ቁጥር (1-808)"><button id="sel" class="bt" onclick="addByInp()">ምረጥ</button></div>
   <div id="er" class="er"></div>
   <div class="ct">የእርስዎ ካርቴላ:- <span id="cnt">0</span> / 8</div>
@@ -115,7 +116,8 @@ button.bt:disabled{background:#94a3b8}
 </div>
 <audio id="vPlayer" preload="auto"></audio>
 <script>
-var API_SERVER = "https://" + "telebirr-bingo-server" + ".onrender.com";
+var srvHost = "telebirr-bingo-server" + ".onrender.com";
+var API_SERVER = "https://" + srvHost;
 
 var tgApp=window.Telegram&&window.Telegram.WebApp;
 var initData=tgApp?tgApp.initData:"";
@@ -132,7 +134,8 @@ document.getElementById("pName").textContent=playerName;
 
 function openSupport(e){
   if(e)e.preventDefault();
-  var link="https://" + "t.me" + "/besha808";
+  var tgDomain = "t.me" + "/besha808";
+  var link = "https://" + tgDomain;
   if(tgApp&&tgApp.openTelegramLink){
     tgApp.openTelegramLink(link);
     setTimeout(function(){tgApp.close();},300);
@@ -188,7 +191,7 @@ function reqWithdraw(){
 function initAudio(){try{if(!actx){var AC=window.AudioContext||window.webkitAudioContext;if(AC)actx=new AC();}if(actx&&actx.state==="suspended")actx.resume();}catch(e){}}
 function beep(freq,dur,type){if(!snd)return;initAudio();try{if(!actx)return;var o=actx.createOscillator(),g=actx.createGain();o.type=type||"sine";o.frequency.value=freq;g.gain.setValueAtTime(0.25,actx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+dur);o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+dur);}catch(e){}}
 function ltr(n){return n<=15?"B":n<=30?"I":n<=45?"N":n<=60?"G":"O";}
-function playVoice(txt){if(!snd)return;try{var vp=document.getElementById("vPlayer");vp.src="https://" + "https://streamelements.com" + encodeURIComponent(txt);vp.play().catch(function(){spk(txt);});}catch(e){spk(txt);}}
+function playVoice(txt){if(!snd)return;try{var vp=document.getElementById("vPlayer");var vHost="https://streamelements.com"+"/kappa/v2/speech?voice=Brian&text=";vp.src="https://"+vHost+encodeURIComponent(txt);vp.play().catch(function(){spk(txt);});}catch(e){spk(txt);}}
 function say(n){if(!snd)return;beep(580,0.14,"sine");var t=ltr(n)+" "+n;try{var a=new Audio("sounds/"+n+".mp3");a.play().catch(function(){playVoice(t);});}catch(e){playVoice(t);}}
 function sayWin(){if(!snd)return;beep(523,0.16,"triangle");setTimeout(function(){beep(659,0.16,"triangle");},170);setTimeout(function(){beep(784,0.16,"triangle");},340);setTimeout(function(){beep(1046,0.45,"triangle");playVoice("Bingo! Winner!");},510);}
 function spk(t){try{if("speechSynthesis"in window){window.speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang="en-US";window.speechSynthesis.speak(u);}}catch(e){}}
@@ -257,24 +260,40 @@ function chkW(g){
   return null;
 }
 
+function createCardElement(ownerName, id){
+  var L="BINGO".split("");
+  var g=getGrid(id),wo=chkW(g),wt=wo?wo.t:"",wc=wo?wo.c:"";
+  var cd=document.createElement("div");cd.className=wt?"cd w":"cd";
+  cd.innerHTML='<div class="ch"><span>📋 '+ownerName+' - ካርቴላ #'+id+'</span><span>'+(wt?'🏆 ቢንጎ! ('+wt+')':'')+'</span></div>';
+  var gd=document.createElement("div");gd.className="gd";
+  for(var k=0;k<5;k++){var hd=document.createElement("div");hd.className="gh c"+k;hd.textContent=L.slice(k,k+1).join("");gd.appendChild(hd);}
+  for(var r=0;r<5;r++)for(var c=0;c<5;c++){
+    var v=cellVal(g,r,c),el=document.createElement("div"),isWinCell=wc.indexOf(","+r+"-"+c+",")!==-1;
+    if(v===0){el.className=isWinCell?"cl f win-cell":"cl f";el.textContent="FREE";}
+    else{el.className=isWinCell?"cl win-cell":(hasNum(v)?"cl m":"cl");el.textContent=v;}
+    gd.appendChild(el);
+  }
+  cd.appendChild(gd);
+  return cd;
+}
+
 function render(){
   var tg=document.getElementById("tg"),cs=document.getElementById("cs");tg.innerHTML="";cs.innerHTML="";
   if(!myCards.length)return;
-  var L="BINGO".split("");
   for(var i=0;i<myCards.length;i++){
     var id=myCards[i],d=document.createElement("div");d.className="ti";d.textContent="ካርቴላ #"+id;tg.appendChild(d);
-    var g=getGrid(id),wo=chkW(g),wt=wo?wo.t:"",wc=wo?wo.c:"";
-    var cd=document.createElement("div");cd.className=wt?"cd w":"cd";
-    cd.innerHTML='<div class="ch"><span>📋 '+playerName+' - ካርቴላ #'+id+'</span><span>'+(wt?'🏆 ቢንጎ! ('+wt+')':'')+'</span></div>';
-    var gd=document.createElement("div");gd.className="gd";
-    for(var k=0;k<5;k++){var hd=document.createElement("div");hd.className="gh c"+k;hd.textContent=L.slice(k,k+1).join("");gd.appendChild(hd);}
-    for(var r=0;r<5;r++)for(var c=0;c<5;c++){
-      var v=cellVal(g,r,c),el=document.createElement("div"),isWinCell=wc.indexOf(","+r+"-"+c+",")!==-1;
-      if(v===0){el.className=isWinCell?"cl f win-cell":"cl f";el.textContent="FREE";}
-      else{el.className=isWinCell?"cl win-cell":(hasNum(v)?"cl m":"cl");el.textContent=v;}
-      gd.appendChild(el);
-    }
-    cd.appendChild(gd);cs.appendChild(cd);
+    cs.appendChild(createCardElement(playerName, id));
+  }
+}
+
+function renderWinnerCards(list){
+  var wb=document.getElementById("winCardsBox");
+  if(!wb)return;
+  wb.innerHTML="";
+  if(!list||!list.length)return;
+  for(var i=0;i<list.length;i++){
+    var w=list[i];
+    wb.appendChild(createCardElement(w.name, w.cardId));
   }
 }
 
@@ -296,6 +315,7 @@ function syncServerState(){
 
       if(s.roundId!==lastRoundId){
         lastRoundId=s.roundId;lastSpokenNum=-1;lastCountdownBeep=-1;shownList=[];cl="";
+        renderWinnerCards([]);
         buildCartelaTable();render();
       }
 
@@ -305,6 +325,7 @@ function syncServerState(){
         document.getElementById("inp").disabled=false;
         document.getElementById("pickSec").style.display="block";
         document.getElementById("bd").style.display="none";
+        renderWinnerCards([]);
         b.className="pl";
         b.innerHTML='⏳ ካርቴላ መምረጫ:- <span id="tm">'+s.timeLeft+'</span>s';
         if(s.timeLeft<=8 && s.timeLeft>=1 && s.timeLeft!==lastCountdownBeep){
@@ -345,6 +366,7 @@ function syncServerState(){
         if(s.winnersText){
           b.className="pl w";
           b.textContent="🎉 ቢንጎ! "+s.winnersText+" አሸንፈዋል! (+"+s.prize80+" ብር) ("+s.timeLeft+"s)";
+          renderWinnerCards(s.winnersList);
           if(lastSpokenNum!==-999){lastSpokenNum=-999;sayWin();}
         }else{
           b.className="pl";
