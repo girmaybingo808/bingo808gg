@@ -8,10 +8,9 @@
 <style>
 *{box-sizing:border-box;font-family:sans-serif}
 body{margin:0;background:#eef2f5;color:#1e293b;display:flex;flex-direction:column;align-items:center;padding:10px}
-.h{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-.t{font-size:21px;font-weight:bold}
-.lv{background:#16a34a;color:#fff;padding:4px 9px;border-radius:20px;font-size:11px;font-weight:bold}
-.rnd{background:#2563eb;color:#fff;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold}
+.h{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.t{font-size:22px;font-weight:bold}
+.lv{background:#16a34a;color:#fff;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold}
 .tp{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:440px;margin-bottom:8px;font-size:14px}
 .sb{background:#16a34a;color:#fff;border:none;padding:7px 12px;border-radius:8px;font-weight:bold;cursor:pointer}
 .sb.off{background:#dc2626}
@@ -65,7 +64,7 @@ button.bt:disabled{background:#94a3b8}
 </style>
 </head>
 <body>
-<div class="h"><div class="t">🎱 ሀበሻ ቢንጎ</div><div class="rnd">🔄 ዙር #<span id="roundNum">1</span></div><div class="lv">● LIVE</div></div>
+<div class="h"><div class="t">🎱 ሀበሻ ቢንጎ</div><div class="lv">● LIVE</div></div>
 <div class="tp"><div>👤 <strong id="pName">ተጫዋች</strong> | ሂሳብ: <strong id="bal">0</strong> ብር</div><button id="sbtn" class="sb" onclick="togS()">🔊 ድምፅ ክፍት</button></div>
 <div class="nav-btns">
   <button class="n-btn n-dep" onclick="openBox('depBox')">💰 አስገባ (Telebirr)</button>
@@ -75,13 +74,13 @@ button.bt:disabled{background:#94a3b8}
 <div id="depBox" class="modal">
   <button class="m-cls" onclick="closeBoxes()">ዝጋ ✖</button>
   <h4>💰 በ Telebirr ገንዘብ ማስገቢያ</h4>
-  <p>1. ወደ Telebirr ቁጥር <strong onclick="fastCopy('0986634746',document.getElementById('cpBtn'))" style="cursor:pointer;text-decoration:underline;color:#0284c7">0986634746</strong> <button id="cpBtn" type="button" onclick="fastCopy('0986634746',this)" style="background:#0284c7;color:#fff;border:none;padding:4px 10px;border-radius:5px;font-size:12px;font-weight:bold;cursor:pointer">Copy 📋</button> የሚፈልጉትን ብር ይላኩ።</p>
+  <p>1. ወደ Telebirr ቁጥር <strong>0986634746</strong> <button type="button" onclick="copyTxt(this,'0986634746')" style="background:#0284c7;color:#fff;border:none;padding:4px 9px;border-radius:5px;font-size:12px;font-weight:bold;cursor:pointer">Copy 📋</button> የሚፈልጉትን ብር ይላኩ።</p>
   <p>2. ከ 127 በሚመጣው SMS ውስጥ ያለውን <strong>10 ፊደላትና ቁጥሮች የያዘ Transaction ID</strong> ከታች ያስገቡ፦</p>
   <input type="number" id="depAmt" class="m-inp" placeholder="የብር መጠን (ለምሳሌ: 50)">
   <input type="text" id="depRef" class="m-inp" placeholder="Transaction ID (10 ፊደላትና ቁጥሮች)">
   <button class="m-sub" onclick="verifyDeposit()">አረጋግጥና ሂሳብ ጨምር</button>
   <p id="depMsg" style="font-weight:bold"></p>
-  <p style="margin-top:8px;font-size:12px">❓ ችግር ካጋጠመዎ: <a href="#" onclick="openSupport(event)" style="color:#0284c7;font-weight:bold">💬 @besha808</a> <button type="button" onclick="fastCopy('@besha808',this)" style="background:#475569;color:#fff;border:none;padding:3px 7px;border-radius:4px;font-size:11px;cursor:pointer">Copy 📋</button></p>
+  <p style="margin-top:8px;font-size:12px">❓ ችግር ካጋጠመዎ: <a href="#" onclick="openSupport(event)" style="color:#0284c7;font-weight:bold">💬 @besha808</a> <button type="button" onclick="copyTxt(this,'@besha808')" style="background:#475569;color:#fff;border:none;padding:3px 8px;border-radius:4px;font-size:11px;font-weight:bold;cursor:pointer">Copy 📋</button></p>
 </div>
 <div id="witBox" class="modal">
   <button class="m-cls" onclick="closeBoxes()">ዝጋ ✖</button>
@@ -91,7 +90,7 @@ button.bt:disabled{background:#94a3b8}
   <input type="number" id="witAmt" class="m-inp" placeholder="የሚያወጡት ብር መጠን">
   <button class="m-sub" onclick="reqWithdraw()">ወጪ ይጠይቁ</button>
   <p id="witMsg" style="font-weight:bold"></p>
-  <p style="margin-top:8px;font-size:12px">❓ ለእርዳታ: <a href="#" onclick="openSupport(event)" style="color:#0284c7;font-weight:bold">💬 @besha808</a> <button type="button" onclick="fastCopy('@besha808',this)" style="background:#475569;color:#fff;border:none;padding:3px 7px;border-radius:4px;font-size:11px;cursor:pointer">Copy 📋</button></p>
+  <p style="margin-top:8px;font-size:12px">❓ ለእርዳታ: <a href="#" onclick="openSupport(event)" style="color:#0284c7;font-weight:bold">💬 @besha808</a> <button type="button" onclick="copyTxt(this,'@besha808')" style="background:#475569;color:#fff;border:none;padding:3px 8px;border-radius:4px;font-size:11px;font-weight:bold;cursor:pointer">Copy 📋</button></p>
 </div>
 <div id="rulBox" class="modal">
   <button class="m-cls" onclick="closeBoxes()">ዝጋ ✖</button>
@@ -102,7 +101,7 @@ button.bt:disabled{background:#94a3b8}
   <p>• <strong>የማሸነፊያ መንገዶች:</strong> አግድም፣ ቁልቁል፣ ሰያፍ፣ Outer Corner ወይም Inner Corner።</p>
   <p>• <strong>ሽልማት:</strong> ሲያሸንፉ ከተሰበሰበው ገንዘብ <strong>80%</strong> ወዲያውኑ ወደ ሂሳብዎ ይገባል።</p>
   <p>• <strong>የወጪ (Withdraw) ሰዓት:</strong> የወጪ ጥያቄዎች ከጠዋቱ <strong>12:00 እስከ ምሽቱ 4:00</strong> ወዲያውኑ ይላካሉ፤ ከምሽቱ 4:00 በኋላ የሚጠየቁ ጠዋት ይላካሉ።</p>
-  <p>• <strong>ድጋፍ (Customer Support):</strong> 👉 <a href="#" onclick="openSupport(event)" style="background:#0284c7;color:#fff;padding:3px 8px;border-radius:6px;text-decoration:none;font-weight:bold">💬 @besha808 ያናግሩ</a> <button type="button" onclick="fastCopy('@besha808',this)" style="background:#475569;color:#fff;border:none;padding:3px 7px;border-radius:5px;font-size:11px;cursor:pointer">Copy 📋</button></p>
+  <p>• <strong>ድጋፍ (Customer Support):</strong> 👉 <a href="#" onclick="openSupport(event)" style="background:#0284c7;color:#fff;padding:4px 9px;border-radius:6px;text-decoration:none;font-weight:bold">💬 @besha808 ያናግሩ</a> <button type="button" onclick="copyTxt(this,'@besha808')" style="background:#475569;color:#fff;border:none;padding:4px 8px;border-radius:5px;font-size:11px;font-weight:bold;cursor:pointer">Copy 📋</button></p>
 </div>
 <div class="br"><span>💰 10 ብር</span><span>🏆 ሽልማት: <span id="potBox">0</span> ብር (80%)</span><span>👥 <span id="activePlayers">0</span> ካርቴላ</span></div>
 <div class="rl">🎯 የማሸነፊያ ህጎች: አግድም | ቁልቁል | ሰያፍ | Outer Corner | Inner Corner</div>
@@ -134,16 +133,23 @@ try{
 }catch(e){}
 document.getElementById("pName").textContent=playerName;
 
-function copyPhone(btn){
-  var num="0986634746";
+function copyTxt(btn,val){
+  var ta=document.createElement("textarea");
+  ta.value=val;
+  ta.style.position="fixed";
+  ta.style.left="-9999px";
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  try{document.execCommand("copy");}catch(e){}
+  document.body.removeChild(ta);
   if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(num).catch(function(){});
-  }else{
-    var ta=document.createElement("textarea");ta.value=num;document.body.appendChild(ta);ta.select();document.execCommand("copy");document.body.removeChild(ta);
+    navigator.clipboard.writeText(val).catch(function(){});
   }
+  var origBg=btn.style.background;
   btn.textContent="Copied ✅";
   btn.style.background="#16a34a";
-  setTimeout(function(){btn.textContent="Copy 📋";btn.style.background="#0284c7";},1500);
+  setTimeout(function(){btn.textContent="Copy 📋";btn.style.background=origBg||"#0284c7";},1500);
 }
 
 function openSupport(e){
@@ -325,8 +331,6 @@ function syncServerState(){
       document.getElementById("cnt").textContent=myCards.length;
       document.getElementById("activePlayers").textContent=takenCards.length;
       document.getElementById("potBox").textContent=s.prize80;
-      var rnEl=document.getElementById("roundNum");
-      if(rnEl)rnEl.textContent=s.roundId;
 
       if(s.roundId!==lastRoundId){
         lastRoundId=s.roundId;lastSpokenNum=-1;lastCountdownBeep=-1;shownList=[];cl="";
@@ -342,7 +346,7 @@ function syncServerState(){
         document.getElementById("bd").style.display="none";
         renderWinnerCards([]);
         b.className="pl";
-        b.innerHTML='⏳ ዙር #'+s.roundId+' መምረጫ:- <span id="tm">'+s.timeLeft+'</span>s';
+        b.innerHTML='⏳ ካርቴላ መምረጫ:- <span id="tm">'+s.timeLeft+'</span>s';
         if(s.timeLeft<=8 && s.timeLeft>=1 && s.timeLeft!==lastCountdownBeep){
           lastCountdownBeep=s.timeLeft;
           beep(s.timeLeft===1?1050:880, 0.08, "square");
@@ -355,7 +359,7 @@ function syncServerState(){
         document.getElementById("bd").style.display="block";
         document.getElementById("maxCall").textContent=s.maxCall;
         b.className="pl p";
-        b.textContent=takenCards.length>0?"🎱 ዙር #"+s.roundId+" ተጀምሯል (24/7 Live)...":"👀 ዙር #"+s.roundId+" (18 ቁጥር ብቻ ይጠራል)...";
+        b.textContent=takenCards.length>0?"🎱 ጨዋታ ተጀምሯል (24/7 Live)...":"👀 ተጫዋች የለም (18 ቁጥር ብቻ ይጠራል)...";
         if(s.called.length>shownList.length){
           var nextN=s.called[s.called.length-1];
           shownList=s.called.slice();
@@ -384,7 +388,7 @@ function syncServerState(){
         buildMasterBoard();render();
         if(s.winnersText){
           b.className="pl w";
-          b.textContent="🎉 ዙር #"+s.roundId+" ቢንጎ! "+s.winnersText+" አሸንፈዋል! (+"+s.prize80+" ብር) ("+s.timeLeft+"s)";
+          b.textContent="🎉 ቢንጎ! "+s.winnersText+" አሸንፈዋል! (+"+s.prize80+" ብር) ("+s.timeLeft+"s)";
           renderWinnerCards(s.winnersList);
           if(lastSpokenNum!==-999){
             lastSpokenNum=-999;
@@ -393,7 +397,7 @@ function syncServerState(){
           }
         }else{
           b.className="pl";
-          b.textContent="🏆 ዙር #"+s.roundId+" ተጠናቋል! ቀጣይ ዙር በ "+s.timeLeft+"s...";
+          b.textContent="🏆 ዙሩ ተጠናቋል! አዲስ ዙር በ "+s.timeLeft+"s ይጀምራል...";
         }
       }
     }).catch(function(){});
