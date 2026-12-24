@@ -40,7 +40,7 @@ button.bt:disabled{background:#94a3b8}
 .c-table{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;max-height:190px;overflow-y:auto;background:#f8fafc;padding:6px;border:1px solid #cbd5e1;border-radius:10px}
 .c-num{background:#fff;border:1px solid #cbd5e1;padding:6px 0;border-radius:5px;font-size:12px;font-weight:bold;cursor:pointer;color:#1e293b}
 .c-num.picked{background:#7e22ce;color:#fff;border-color:#6b21a8}
-.c-num.taken{background:#cbd5e1;color:#64748b;cursor:not-allowed}
+.c-num.taken{background:#2563eb;color:#fff;border-color:#1d4ed8;cursor:not-allowed;opacity:1}
 .m-board{background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:6px;margin-top:10px}
 .m-row{display:grid;grid-template-columns:26px repeat(15,1fr);gap:2px;margin-bottom:3px;align-items:center}
 .m-ltr{font-weight:bold;font-size:12px;color:#fff;padding:4px 0;border-radius:4px}
@@ -99,20 +99,20 @@ button.bt:disabled{background:#94a3b8}
   <p>• <strong>Transaction ID ማለት:</strong> ገንዘብ ሲልኩ ከ 127 በሚመጣው የ Telebirr መልእክት ውስጥ የሚገኝ <strong>10 ፊደላትና ቁጥሮች የያዘ ኮድ</strong> ነው።</p>
   <p>• <strong>24/7 Live Sync:</strong> ሁሉም ተጫዋቾች በሰርቨር ሰዓት በአንድ ጊዜ ይጫወታሉ።</p>
   <p>• <strong>የማሸነፊያ መንገዶች:</strong> አግድም፣ ቁልቁል፣ ሰያፍ፣ Outer Corner ወይም Inner Corner።</p>
-  <p>• <strong>ሽልማት:</strong> ሲያሸንፉ ከተሰበሰበው ገንዘብ <strong>80%</strong> ወዲያውኑ ወደ ሂሳብዎ ይገባል።</p>
+  <p>• <strong>ሽልማት:</strong> ሲያሸንፉ ከተሰበሰበው ገንዘብ <strong>88%</strong> ወዲያውኑ ወደ ሂሳብዎ ይገባል።</p>
   <p>• <strong>የወጪ (Withdraw) ሰዓት:</strong> የወጪ ጥያቄዎች ከጠዋቱ <strong>12:00 እስከ ምሽቱ 4:00</strong> ወዲያውኑ ይላካሉ፤ ከምሽቱ 4:00 በኋላ የሚጠየቁ ጠዋት ይላካሉ።</p>
   <p>• <strong>ድጋፍ (Customer Support):</strong> 👉 <a href="#" onclick="openSupport(event)" style="background:#0284c7;color:#fff;padding:4px 9px;border-radius:6px;text-decoration:none;font-weight:bold">💬 @besha808 ያናግሩ</a> <button type="button" onclick="copyTxt(this,'@besha808')" style="background:#475569;color:#fff;border:none;padding:4px 8px;border-radius:5px;font-size:11px;font-weight:bold;cursor:pointer">Copy 📋</button></p>
 </div>
-<div class="br"><span>💰 10 ብር</span><span>🏆 ሽልማት: <span id="potBox">0</span> ብር (80%)</span><span>👥 <span id="activePlayers">0</span> ካርቴላ</span></div>
+<div class="br"><span>💰 10 ብር</span><span>🏆 ሽልማት: <span id="potBox">0</span> ብር (88%)</span><span>👥 <span id="activePlayers">0</span> ካርቴላ</span></div>
 <div class="rl">🎯 የማሸነፊያ ህጎች: አግድም | ቁልቁል | ሰያፍ | Outer Corner | Inner Corner</div>
 <div class="bx">
   <div id="bg" class="pl">⏳ ከሰርቨር ጋር በመገናኘት ላይ...</div>
   <div id="winCardsBox" class="cs"></div>
-  <div class="rw"><input type="number" id="inp" placeholder="ቁጥር (1-808)"><button id="sel" class="bt" onclick="addByInp()">ምረጥ</button></div>
+  <div class="rw"><input type="number" id="inp" placeholder="ቁጥር (1-4369)"><button id="sel" class="bt" onclick="addByInp()">ምረጥ</button></div>
   <div id="er" class="er"></div>
   <div class="ct">የእርስዎ ካርቴላ:- <span id="cnt">0</span> / 8</div>
   <div id="tg" class="tg"></div>
-  <div id="pickSec"><div class="sec-title">📋 ካርቴላ ይምረጡ (1 - 808):</div><div id="cTable" class="c-table"></div></div>
+  <div id="pickSec"><div class="sec-title">📋 ካርቴላ ይምረጡ (1 - 4369):</div><div id="cTable" class="c-table"></div></div>
   <div id="bd" class="bd"><div style="font-size:14px;font-weight:bold">የወጣ ቁጥር (<span id="callCnt">0</span>/<span id="maxCall">75</span>)</div><div id="bl" class="bl">--</div><div class="sec-title">🔢 የተጠሩ ቁጥሮች ሰሌዳ (1 - 75):</div><div id="mBoard" class="m-board"></div></div>
   <div id="cs" class="cs"></div>
 </div>
@@ -217,7 +217,7 @@ function spk(t){try{if("speechSynthesis"in window){window.speechSynthesis.cancel
 function togS(){initAudio();snd=snd?0:1;var b=document.getElementById("sbtn");b.textContent=snd?"🔊 ድምፅ ክፍት":"🔇 ድምፅ ዝጉ";b.className=snd?"sb":"sb off";if(snd){beep(660,0.15,"sine");playVoice("Sound on");}}
 function buildCartelaTable(){
   var tb=document.getElementById("cTable");if(!tb)return;var html="";
-  for(var i=1;i<=808;i++){
+  for(var i=1;i<=4369;i++){
     var isMine=myCards.indexOf(i)!==-1;
     var isTaken=takenCards.indexOf(i)!==-1;
     var cls=isMine?"c-num picked":(isTaken?"c-num taken":"c-num");
@@ -249,7 +249,7 @@ function addByInp(){var inp=document.getElementById("inp"),n=parseInt(inp.value,
 function pickNum(n){
   initAudio();var er=document.getElementById("er");er.textContent="";
   if(st!==0){er.textContent="ጨዋታ ተጀምሯል! ቀጣዩን ዙር ይጠብቁ።";return;}
-  if(isNaN(n)||n<1||n>808){er.textContent="ከ 1 እስከ 808 ያስገቡ";return;}
+  if(isNaN(n)||n<1||n>4369){er.textContent="ከ 1 እስከ 4369 ያስገቡ";return;}
   if(myCards.indexOf(n)!==-1){er.textContent="ካርቴላ #"+n+" ቀድመው መርጠዋል";return;}
   if(takenCards.indexOf(n)!==-1){er.textContent="ካርቴላ #"+n+" በሌላ ተጫዋች ተይዟል";return;}
   if(myCards.length>=8){er.textContent="ከ 8 ካርቴላ በላይ አይቻልም";return;}
@@ -330,7 +330,7 @@ function syncServerState(){
       document.getElementById("bal").textContent=bal;
       document.getElementById("cnt").textContent=myCards.length;
       document.getElementById("activePlayers").textContent=takenCards.length;
-      document.getElementById("potBox").textContent=s.prize80;
+      document.getElementById("potBox").textContent=(typeof s.prize88==="number"?s.prize88:s.prize80);
 
       if(s.roundId!==lastRoundId){
         lastRoundId=s.roundId;lastSpokenNum=-1;lastCountdownBeep=-1;shownList=[];cl="";
@@ -388,7 +388,8 @@ function syncServerState(){
         buildMasterBoard();render();
         if(s.winnersText){
           b.className="pl w";
-          b.textContent="🎉 ቢንጎ! "+s.winnersText+" አሸንፈዋል! (+"+s.prize80+" ብር) ("+s.timeLeft+"s)";
+          var winAmt=(typeof s.prize88==="number"?s.prize88:s.prize80);
+          b.textContent="🎉 ቢንጎ! "+s.winnersText+" አሸንፈዋል! (+"+winAmt+" ብር) ("+s.timeLeft+"s)";
           renderWinnerCards(s.winnersList);
           if(lastSpokenNum!==-999){
             lastSpokenNum=-999;
